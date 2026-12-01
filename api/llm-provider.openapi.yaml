@@ -1,0 +1,53 @@
+openapi: 3.1.0
+info:
+  title: llm-provider
+  version: 1.0.0
+  description: Требуемый контракт внешнего поставщика/его адаптера; vendor-neutral, не копия API конкретного облака.
+servers:
+- url: https://llm-provider.example/v1
+security:
+- bearerAuth: []
+paths:
+  /generations:
+    post:
+      operationId: generateMaterial
+      x-scenarios:
+      - S3
+      parameters: []
+      responses:
+        '200':
+          description: Успех
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Generation
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/GenerationRequest
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

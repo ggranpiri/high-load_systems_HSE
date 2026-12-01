@@ -1,0 +1,596 @@
+Error:
+  type: object
+  additionalProperties: false
+  required:
+  - code
+  - message
+  - requestId
+  properties:
+    code:
+      type: string
+      maxLength: 50
+    message:
+      type: string
+      maxLength: 1000
+    requestId: &id001
+      type: string
+      format: uuid
+Receipt:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - version
+  - status
+  properties:
+    id: *id001
+    version:
+      type: integer
+      minimum: 0
+      maximum: 2147483647
+    status:
+      type: string
+      maxLength: 40
+Task:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - statement
+  - assetIds
+  - type
+  properties:
+    id: *id001
+    statement:
+      type: string
+      maxLength: 10000
+    assetIds:
+      type: array
+      items: *id001
+      maxItems: 10
+    type:
+      type: string
+      enum:
+      - short
+      - extended
+Work:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - version
+  - tasks
+  - progress
+  properties:
+    id: *id001
+    version:
+      type: integer
+      minimum: 0
+      maximum: 2147483647
+    tasks:
+      type: array
+      items:
+        $ref: ./schemas.yaml#/Task
+      maxItems: 30
+    progress:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required:
+        - taskId
+        - answer
+        - elapsedSeconds
+        properties:
+          taskId: *id001
+          answer:
+            type: string
+            maxLength: 5000
+          elapsedSeconds:
+            type: integer
+            minimum: 0
+            maximum: 2147483647
+      maxItems: 30
+Progress:
+  type: object
+  additionalProperties: false
+  required:
+  - revision
+  - elapsedSeconds
+  - activeTaskId
+  properties:
+    revision:
+      type: integer
+      minimum: 0
+      maximum: 2147483647
+    elapsedSeconds:
+      type: integer
+      minimum: 0
+      maximum: 2147483647
+    activeTaskId: *id001
+Answer:
+  type: object
+  additionalProperties: false
+  required:
+  - taskId
+  - answer
+  - attempt
+  properties:
+    taskId: *id001
+    answer:
+      type: string
+      maxLength: 5000
+    attempt:
+      type: integer
+      minimum: 1
+      maximum: 100
+Grade:
+  type: object
+  additionalProperties: false
+  required:
+  - studentId
+  - taskId
+  - points
+  - comment
+  properties:
+    studentId: *id001
+    taskId: *id001
+    points:
+      type: integer
+      minimum: 0
+      maximum: 100
+    comment:
+      type: string
+      maxLength: 5000
+Assignment:
+  type: object
+  additionalProperties: false
+  required:
+  - groupId
+  - taskIds
+  - deadline
+  - timeLimitMinutes
+  - maxAttempts
+  - hideAnswers
+  properties:
+    groupId: *id001
+    taskIds:
+      type: array
+      items: *id001
+      maxItems: 30
+    deadline:
+      type: string
+      format: date-time
+    timeLimitMinutes:
+      type: integer
+      minimum: 1
+      maximum: 240
+    maxAttempts:
+      type: integer
+      minimum: 1
+      maximum: 100
+    hideAnswers:
+      type: boolean
+WorkResult:
+  type: object
+  additionalProperties: false
+  required:
+  - workId
+  - userId
+  - submitted
+  - score
+  - answers
+  properties:
+    workId: *id001
+    userId: *id001
+    submitted:
+      type: boolean
+    score:
+      type: integer
+      minimum: 0
+      maximum: 2147483647
+    answers:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required:
+        - taskId
+        - answer
+        - points
+        properties:
+          taskId: *id001
+          answer:
+            type: string
+            maxLength: 5000
+          points:
+            type: integer
+            minimum: 0
+            maximum: 100
+      maxItems: 30
+JobRequest:
+  type: object
+  additionalProperties: false
+  required:
+  - subject
+  - topic
+  - level
+  - prompt
+  - taskCount
+  properties:
+    subject:
+      type: string
+      maxLength: 80
+    topic:
+      type: string
+      maxLength: 200
+    level:
+      type: string
+      maxLength: 100
+    prompt:
+      type: string
+      maxLength: 10000
+    taskCount:
+      type: integer
+      minimum: 1
+      maximum: 20
+    assetId: *id001
+    history:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required:
+        - role
+        - text
+        properties:
+          role:
+            type: string
+            enum:
+            - user
+            - assistant
+          text:
+            type: string
+            maxLength: 10000
+      maxItems: 20
+Job:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - status
+  properties:
+    id: *id001
+    status:
+      type: string
+      enum:
+      - queued
+      - running
+      - done
+      - failed
+    result:
+      type: string
+      maxLength: 100000
+    error:
+      type: string
+      maxLength: 1000
+Material:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - title
+  - content
+  properties:
+    id: *id001
+    title:
+      type: string
+      maxLength: 200
+    content:
+      type: string
+      maxLength: 100000
+MaterialInput:
+  type: object
+  additionalProperties: false
+  required:
+  - title
+  - content
+  properties:
+    title:
+      type: string
+      maxLength: 200
+    content:
+      type: string
+      maxLength: 100000
+MessageInput:
+  type: object
+  additionalProperties: false
+  required:
+  - text
+  - assetIds
+  properties:
+    text:
+      type: string
+      maxLength: 5000
+    assetIds:
+      type: array
+      items: *id001
+      maxItems: 10
+    replyTo: *id001
+Message:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - chatId
+  - authorId
+  - sequence
+  - text
+  - assetIds
+  - createdAt
+  properties:
+    id: *id001
+    chatId: *id001
+    authorId: *id001
+    sequence:
+      type: integer
+      minimum: 0
+      maximum: 2147483647
+    text:
+      type: string
+      maxLength: 5000
+    assetIds:
+      type: array
+      items: *id001
+      maxItems: 10
+    createdAt:
+      type: string
+      format: date-time
+History:
+  type: object
+  additionalProperties: false
+  required:
+  - messages
+  - cursor
+  - readThrough
+  properties:
+    messages:
+      type: array
+      items:
+        $ref: ./schemas.yaml#/Message
+      maxItems: 50
+    cursor:
+      type: string
+      maxLength: 200
+    readThrough:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required:
+        - userId
+        - sequence
+        properties:
+          userId: *id001
+          sequence:
+            type: integer
+            minimum: 0
+            maximum: 2147483647
+      maxItems: 30
+Notification:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - eventId
+  - text
+  - read
+  properties:
+    id: *id001
+    eventId: *id001
+    text:
+      type: string
+      maxLength: 1000
+    read:
+      type: boolean
+NotificationList:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - cursor
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./schemas.yaml#/Notification
+      maxItems: 20
+    cursor:
+      type: string
+      maxLength: 200
+Preferences:
+  type: object
+  additionalProperties: false
+  required:
+  - lessons
+  - homework
+  - messages
+  properties:
+    lessons:
+      type: boolean
+    homework:
+      type: boolean
+    messages:
+      type: boolean
+BoardObject:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - kind
+  - x
+  - y
+  properties:
+    id: *id001
+    kind:
+      type: string
+      enum:
+      - stroke
+      - text
+      - formula
+      - image
+    x:
+      type: number
+    y:
+      type: number
+    content:
+      type: string
+      maxLength: 5000
+    assetId: *id001
+BoardChange:
+  type: object
+  additionalProperties: false
+  required:
+  - opId
+  - baseRevision
+  - upsert
+  - deleted
+  - cursor
+  properties:
+    opId: *id001
+    baseRevision:
+      type: integer
+      minimum: 0
+      maximum: 2147483647
+    upsert:
+      type: array
+      items:
+        $ref: ./schemas.yaml#/BoardObject
+      maxItems: 100
+    deleted:
+      type: array
+      items: *id001
+      maxItems: 100
+    cursor:
+      type: object
+      additionalProperties: false
+      required:
+      - x
+      - y
+      properties:
+        x:
+          type: number
+        y:
+          type: number
+Board:
+  type: object
+  additionalProperties: false
+  required:
+  - boardId
+  - revision
+  - objects
+  properties:
+    boardId: *id001
+    revision:
+      type: integer
+      minimum: 0
+      maximum: 2147483647
+    objects:
+      type: array
+      items:
+        $ref: ./schemas.yaml#/BoardObject
+      maxItems: 10000
+SessionRequest:
+  type: object
+  additionalProperties: false
+  required:
+  - lessonId
+  - userId
+  - requestId
+  properties:
+    lessonId: *id001
+    userId: *id001
+    requestId: *id001
+Session:
+  type: object
+  additionalProperties: false
+  required:
+  - sessionId
+  - token
+  - connectUrl
+  - expiresAt
+  properties:
+    sessionId: *id001
+    token:
+      type: string
+      maxLength: 3000
+    connectUrl:
+      type: string
+      format: uri
+    expiresAt:
+      type: string
+      format: date-time
+SdpOffer:
+  type: object
+  additionalProperties: false
+  required:
+  - sessionId
+  - offer
+  properties:
+    sessionId: *id001
+    offer:
+      type: string
+      maxLength: 50000
+SdpAnswer:
+  type: object
+  additionalProperties: false
+  required:
+  - answer
+  properties:
+    answer:
+      type: string
+      maxLength: 50000
+GenerationRequest:
+  type: object
+  additionalProperties: false
+  required:
+  - generationId
+  - subject
+  - prompt
+  - taskCount
+  properties:
+    generationId: *id001
+    subject:
+      type: string
+      maxLength: 80
+    prompt:
+      type: string
+      maxLength: 1000000
+    taskCount:
+      type: integer
+      minimum: 1
+      maximum: 20
+Generation:
+  type: object
+  additionalProperties: false
+  required:
+  - generationId
+  - content
+  - inputTokens
+  - outputTokens
+  properties:
+    generationId: *id001
+    content:
+      type: string
+      maxLength: 100000
+    inputTokens:
+      type: integer
+      minimum: 0
+      maximum: 2147483647
+    outputTokens:
+      type: integer
+      minimum: 0
+      maximum: 2147483647
+Blob:
+  type: string
+  format: binary

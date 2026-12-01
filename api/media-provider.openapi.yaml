@@ -1,0 +1,127 @@
+openapi: 3.1.0
+info:
+  title: media-provider
+  version: 1.0.0
+  description: Требуемый контракт внешнего поставщика/его адаптера; vendor-neutral, не копия API конкретного облака.
+servers:
+- url: https://media-provider.example/v1
+security:
+- bearerAuth: []
+paths:
+  /sessions:
+    post:
+      operationId: provisionSession
+      x-scenarios:
+      - S2
+      parameters: []
+      responses:
+        '200':
+          description: Успех
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Session
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/SessionRequest
+  /sessions/{sessionId}:
+    delete:
+      operationId: revokeSession
+      x-scenarios:
+      - S2
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Успех
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Receipt
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+  /connect:
+    post:
+      operationId: negotiateMedia
+      x-scenarios:
+      - S2
+      parameters: []
+      responses:
+        '200':
+          description: Успех
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/SdpAnswer
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/SdpOffer
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

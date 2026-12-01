@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "x-scenarios: S4/S5",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "code",
+    "retryAfterMs"
+  ],
+  "properties": {
+    "code": {
+      "type": "string",
+      "enum": [
+        "UNAUTHORIZED",
+        "FORBIDDEN",
+        "RESYNC_REQUIRED",
+        "OVERLOADED"
+      ]
+    },
+    "retryAfterMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 30000
+    }
+  }
+}

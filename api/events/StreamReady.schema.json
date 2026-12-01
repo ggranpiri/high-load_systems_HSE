@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "x-scenarios: S4/S5",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "streamId",
+    "lastSequence",
+    "onlineUserIds"
+  ],
+  "properties": {
+    "streamId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "lastSequence": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "onlineUserIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "maxItems": 30
+    }
+  }
+}

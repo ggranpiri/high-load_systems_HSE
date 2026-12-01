@@ -1,0 +1,222 @@
+openapi: 3.1.0
+info:
+  title: ai-service
+  version: 1.0.0
+  description: Полный интерфейс контейнера в границах пяти сценариев ДЗ. Администрирование пользователей и создание
+    исходных групп — предусловия.
+servers:
+- url: https://ai-service.internal/v1
+security:
+- bearerAuth: []
+- sessionCookie: []
+paths:
+  /ai/jobs:
+    post:
+      operationId: createJob
+      x-scenarios:
+      - S3
+      summary: createJob
+      description: 5 млн преподавателей × 20% × 1 генерация. Доступ определяется текущим пользователем и членством
+        в группе.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: &id001
+          type: string
+          format: uuid
+        description: 'UUIDv7 не старше 7 суток; хранится вместе с hash тела и результатом. Другой hash с тем же
+          ключом: 409.'
+      responses:
+        '202':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Receipt
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/JobRequest
+  /ai/jobs/{jobId}:
+    get:
+      operationId: getJob
+      x-scenarios:
+      - S3
+      summary: getJob
+      description: 15 опросов статуса на генерацию, интервал 2 с. Доступ определяется текущим пользователем и членством
+        в группе.
+      parameters:
+      - in: path
+        name: jobId
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Job
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - admin
+  /ai/jobs/{jobId}/material:
+    post:
+      operationId: saveMaterial
+      x-scenarios:
+      - S3
+      summary: saveMaterial
+      description: 80% генераций сохраняются преподавателем. Доступ определяется текущим пользователем и членством
+        в группе.
+      parameters:
+      - in: path
+        name: jobId
+        required: true
+        schema: *id001
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: *id001
+        description: 'UUIDv7 не старше 7 суток; хранится вместе с hash тела и результатом. Другой hash с тем же
+          ключом: 409.'
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Material
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/MaterialInput
+  /ai/documents:
+    post:
+      operationId: uploadDocument
+      x-scenarios:
+      - S3
+      summary: uploadDocument
+      description: 10% генераций с документом 1 МБ. Доступ определяется текущим пользователем и членством в группе.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: *id001
+        description: 'UUIDv7 не старше 7 суток; хранится вместе с hash тела и результатом. Другой hash с тем же
+          ключом: 409.'
+      - in: header
+        name: Content-Digest
+        required: true
+        schema:
+          type: string
+          maxLength: 100
+        description: SHA-256 содержимого; объект пишется по этому ключу.
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Receipt
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              $ref: ./schemas.yaml#/Blob
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: mentoria_session

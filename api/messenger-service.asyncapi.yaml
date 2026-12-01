@@ -1,0 +1,41 @@
+asyncapi: 2.6.0
+info:
+  title: messenger-service WebSocket
+  version: 1.0.0
+servers:
+  internal:
+    url: messenger-service.internal
+    protocol: wss
+channels:
+  /v1/chats/{chatId}/stream:
+    description: 'x-scenarios: S4. Cookie mentoria_session; после upgrade StreamReady. Доменные записи выполняются
+      HTTP API. От сервера: ChatMessage/StreamError/PresenceChanged. Открытие и закрытие соединения порождают PresenceChanged;
+      включены в размеры ответа connectChat/connectBoard. На разрыве клиент повторно подключается через 2 секунды
+      и читает snapshot/history с последней sequence; пропуски не считаются доставкой. Протокольный Heartbeat: WebSocket
+      Ping (opcode 0x9) и Pong (0xA) с nonce, раз в 15 с, отсутствие Pong 25 с означает уход. Присутствие и lastSequence
+      видны клиенту. Параллельные receive-очереди по комнате, один владелец шарда.'
+    parameters:
+      chatId:
+        schema:
+          type: string
+          format: uuid
+    publish:
+      operationId: deliverChatMessage
+      message:
+        oneOf:
+        - name: ChatMessage
+          contentType: application/json
+          payload:
+            $ref: ./events/ChatMessage.schema.json
+        - name: StreamReady
+          contentType: application/json
+          payload:
+            $ref: ./events/StreamReady.schema.json
+        - name: StreamError
+          contentType: application/json
+          payload:
+            $ref: ./events/StreamError.schema.json
+        - name: PresenceChanged
+          contentType: application/json
+          payload:
+            $ref: ./events/PresenceChanged.schema.json
