@@ -1,0 +1,120 @@
+openapi: 3.1.0
+info:
+  title: lesson-service
+  version: 1.0.0
+  description: Полный интерфейс контейнера в границах пяти сценариев ДЗ. Администрирование пользователей и создание
+    исходных групп — предусловия.
+servers:
+- url: https://lesson-service.internal/v1
+security:
+- bearerAuth: []
+- sessionCookie: []
+paths:
+  /lessons/{lessonId}/join:
+    post:
+      operationId: joinLesson
+      x-scenarios:
+      - S2
+      summary: joinLesson
+      description: 2% DAU × 1 подключение. Доступ определяется текущим пользователем и членством в группе.
+      parameters:
+      - in: path
+        name: lessonId
+        required: true
+        schema: &id001
+          type: string
+          format: uuid
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: *id001
+        description: 'UUIDv7 не старше 7 суток; хранится вместе с hash тела и результатом. Другой hash с тем же
+          ключом: 409.'
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Session
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - student
+      - parent
+      - admin
+  /lessons/{lessonId}/leave:
+    post:
+      operationId: leaveLesson
+      x-scenarios:
+      - S2
+      summary: leaveLesson
+      description: 1 выход на подключение. Доступ определяется текущим пользователем и членством в группе.
+      parameters:
+      - in: path
+        name: lessonId
+        required: true
+        schema: *id001
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: *id001
+        description: 'UUIDv7 не старше 7 суток; хранится вместе с hash тела и результатом. Другой hash с тем же
+          ключом: 409.'
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Receipt
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - student
+      - parent
+      - admin
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: mentoria_session

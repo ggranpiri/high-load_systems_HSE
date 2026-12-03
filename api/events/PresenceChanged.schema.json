@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "x-scenarios: S4/S5",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "roomId",
+    "userId",
+    "online"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "roomId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "userId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "online": {
+      "type": "boolean"
+    }
+  }
+}

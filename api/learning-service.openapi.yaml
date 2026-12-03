@@ -1,0 +1,410 @@
+openapi: 3.1.0
+info:
+  title: learning-service
+  version: 1.0.0
+  description: Полный интерфейс контейнера в границах пяти сценариев ДЗ. Администрирование пользователей и создание
+    исходных групп — предусловия.
+servers:
+- url: https://learning-service.internal/v1
+security:
+- bearerAuth: []
+- sessionCookie: []
+paths:
+  /works/{workId}:
+    get:
+      operationId: getWork
+      x-scenarios:
+      - S1
+      summary: getWork
+      description: 40 млн решающих × 1 открытие. Доступ определяется текущим пользователем и членством в группе.
+      parameters:
+      - in: path
+        name: workId
+        required: true
+        schema: &id001
+          type: string
+          format: uuid
+      - in: query
+        name: studentId
+        schema: *id001
+        description: По умолчанию текущий ученик; другого ученика может выбрать только его преподаватель или связанный
+          родитель.
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Work
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - student
+      - parent
+      - admin
+  /works/{workId}/progress:
+    put:
+      operationId: saveProgress
+      x-scenarios:
+      - S1
+      summary: saveProgress
+      description: 40 млн × 30 минут × 60 / 3 секунды. Доступ определяется текущим пользователем и членством в группе.
+      parameters:
+      - in: path
+        name: workId
+        required: true
+        schema: *id001
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: *id001
+        description: 'UUIDv7 не старше 7 суток; хранится вместе с hash тела и результатом. Другой hash с тем же
+          ключом: 409.'
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Receipt
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/Progress
+  /works/{workId}/answers:
+    post:
+      operationId: saveAnswer
+      x-scenarios:
+      - S1
+      summary: saveAnswer
+      description: 40 млн × 20 ответов. Доступ определяется текущим пользователем и членством в группе.
+      parameters:
+      - in: path
+        name: workId
+        required: true
+        schema: *id001
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: *id001
+        description: 'UUIDv7 не старше 7 суток; хранится вместе с hash тела и результатом. Другой hash с тем же
+          ключом: 409.'
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Receipt
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/Answer
+  /works/{workId}/submission:
+    post:
+      operationId: submitWork
+      x-scenarios:
+      - S1
+      summary: submitWork
+      description: 40 млн × 1 сдача. Доступ определяется текущим пользователем и членством в группе.
+      parameters:
+      - in: path
+        name: workId
+        required: true
+        schema: *id001
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: *id001
+        description: 'UUIDv7 не старше 7 суток; хранится вместе с hash тела и результатом. Другой hash с тем же
+          ключом: 409.'
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/WorkResult
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - student
+  /task-assets/{assetId}:
+    get:
+      operationId: getTaskAsset
+      x-scenarios:
+      - S1
+      summary: getTaskAsset
+      description: 1 изображение на открытие работы. Доступ определяется текущим пользователем и членством в группе.
+      parameters:
+      - in: path
+        name: assetId
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/octet-stream:
+              schema:
+                $ref: ./schemas.yaml#/Blob
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - student
+      - parent
+      - admin
+  /works/{workId}/grades:
+    put:
+      operationId: gradeAnswer
+      x-scenarios:
+      - S1
+      summary: gradeAnswer
+      description: 50 млн ручных проверок развёрнутых ответов. Доступ определяется текущим пользователем и членством
+        в группе.
+      parameters:
+      - in: path
+        name: workId
+        required: true
+        schema: *id001
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: *id001
+        description: 'UUIDv7 не старше 7 суток; хранится вместе с hash тела и результатом. Другой hash с тем же
+          ключом: 409.'
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Receipt
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/Grade
+  /works:
+    post:
+      operationId: assignWork
+      x-scenarios:
+      - S1
+      summary: assignWork
+      description: 5 млн преподавателей × 1 назначение группе в сутки. Доступ определяется текущим пользователем
+        и членством в группе.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: *id001
+        description: 'UUIDv7 не старше 7 суток; хранится вместе с hash тела и результатом. Другой hash с тем же
+          ключом: 409.'
+      responses:
+        '201':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Receipt
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/Assignment
+  /works/{workId}/results:
+    get:
+      operationId: getResults
+      x-scenarios:
+      - S1
+      summary: getResults
+      description: 1 просмотр результата на выполненную работу. Доступ определяется текущим пользователем и членством
+        в группе.
+      parameters:
+      - in: path
+        name: workId
+        required: true
+        schema: *id001
+      - in: query
+        name: studentId
+        schema: *id001
+        description: По умолчанию текущий ученик; другого ученика может выбрать только его преподаватель или связанный
+          родитель.
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/WorkResult
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - student
+      - parent
+      - admin
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: mentoria_session

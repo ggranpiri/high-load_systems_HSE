@@ -1,0 +1,111 @@
+asyncapi: 2.6.0
+info:
+  title: event-bus
+  version: 1.0.0
+servers:
+  internal:
+    url: event-bus.internal:9093
+    protocol: kafka-secure
+channels:
+  ai.jobs:
+    description: 'x-scenarios: S3; key = jobId/workId/chatId; retention 24h; replicas=3, acks=all, min.insync.replicas=2.
+      At-least-once; eventId — ключ дедупликации.'
+    publish:
+      operationId: publishAiRequested
+      message:
+        name: AiRequested
+        contentType: application/json
+        payload:
+          $ref: ./events/AiRequested.schema.json
+    subscribe:
+      operationId: consumeAiRequested
+      message:
+        name: AiRequested
+        contentType: application/json
+        payload:
+          $ref: ./events/AiRequested.schema.json
+  learning.events:
+    description: 'x-scenarios: S1; key = jobId/workId/chatId; retention 24h; replicas=3, acks=all, min.insync.replicas=2.
+      At-least-once; eventId — ключ дедупликации.'
+    publish:
+      operationId: publishWorkSubmitted
+      message:
+        name: WorkSubmitted
+        contentType: application/json
+        payload:
+          $ref: ./events/WorkSubmitted.schema.json
+    subscribe:
+      operationId: consumeWorkSubmitted
+      message:
+        name: WorkSubmitted
+        contentType: application/json
+        payload:
+          $ref: ./events/WorkSubmitted.schema.json
+  messenger.events:
+    description: 'x-scenarios: S4; key = jobId/workId/chatId; retention 24h; replicas=3, acks=all, min.insync.replicas=2.
+      At-least-once; eventId — ключ дедупликации.'
+    publish:
+      operationId: publishMessageSent
+      message:
+        name: MessageSent
+        contentType: application/json
+        payload:
+          $ref: ./events/MessageSent.schema.json
+    subscribe:
+      operationId: consumeMessageSent
+      message:
+        name: MessageSent
+        contentType: application/json
+        payload:
+          $ref: ./events/MessageSent.schema.json
+  learning.assigned:
+    description: 'x-scenarios: S1; key = jobId/workId/chatId; retention 24h; replicas=3, acks=all, min.insync.replicas=2.
+      At-least-once; eventId — ключ дедупликации.'
+    publish:
+      operationId: publishWorkAssigned
+      message:
+        name: WorkAssigned
+        contentType: application/json
+        payload:
+          $ref: ./events/WorkAssigned.schema.json
+    subscribe:
+      operationId: consumeWorkAssigned
+      message:
+        name: WorkAssigned
+        contentType: application/json
+        payload:
+          $ref: ./events/WorkAssigned.schema.json
+  learning.graded:
+    description: 'x-scenarios: S1; key = jobId/workId/chatId; retention 24h; replicas=3, acks=all, min.insync.replicas=2.
+      At-least-once; eventId — ключ дедупликации.'
+    publish:
+      operationId: publishWorkGraded
+      message:
+        name: WorkGraded
+        contentType: application/json
+        payload:
+          $ref: ./events/WorkGraded.schema.json
+    subscribe:
+      operationId: consumeWorkGraded
+      message:
+        name: WorkGraded
+        contentType: application/json
+        payload:
+          $ref: ./events/WorkGraded.schema.json
+  lesson.reminders:
+    description: 'x-scenarios: S2; key = jobId/workId/chatId; retention 24h; replicas=3, acks=all, min.insync.replicas=2.
+      At-least-once; eventId — ключ дедупликации.'
+    publish:
+      operationId: publishLessonReminder
+      message:
+        name: LessonReminder
+        contentType: application/json
+        payload:
+          $ref: ./events/LessonReminder.schema.json
+    subscribe:
+      operationId: consumeLessonReminder
+      message:
+        name: LessonReminder
+        contentType: application/json
+        payload:
+          $ref: ./events/LessonReminder.schema.json

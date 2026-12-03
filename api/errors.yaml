@@ -1,0 +1,54 @@
+'401':
+  description: Не выполнен вход
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/Error
+'403':
+  description: Нет доступа
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/Error
+'404':
+  description: Объект не найден
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/Error
+'409':
+  description: Конфликт версии, лимита попыток или Idempotency-Key
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/Error
+'422':
+  description: Неверные поля/размер/возраст ключа
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/Error
+'429':
+  description: Ограничение нагрузки; Retry-After
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/Error
+'500':
+  description: Внутренняя ошибка
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/Error
+'503':
+  description: Временно недоступно
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/Error
+'504':
+  description: Истёк deadline
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/Error

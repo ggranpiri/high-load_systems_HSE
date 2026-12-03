@@ -1,0 +1,270 @@
+openapi: 3.1.0
+info:
+  title: board-service
+  version: 1.0.0
+  description: Полный интерфейс контейнера в границах пяти сценариев ДЗ. Администрирование пользователей и создание
+    исходных групп — предусловия.
+servers:
+- url: https://board-service.internal/v1
+security:
+- bearerAuth: []
+- sessionCookie: []
+paths:
+  /boards/{boardId}/stream:
+    get:
+      operationId: connectBoard
+      x-scenarios:
+      - S5
+      summary: connectBoard
+      description: 10 млн подключений WSS к доске. Доступ определяется текущим пользователем и членством в группе.
+      parameters:
+      - in: path
+        name: boardId
+        required: true
+        schema: &id001
+          type: string
+          format: uuid
+      responses:
+        '101':
+          description: WebSocket Upgrade; сообщения описаны в AsyncAPI.
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - student
+      - parent
+      - admin
+  /boards/{boardId}:
+    get:
+      operationId: getBoard
+      x-scenarios:
+      - S5
+      summary: getBoard
+      description: '1 открытие: snapshot 100 КБ + в среднем 100 дельт по 0,5 КБ. Доступ определяется текущим пользователем
+        и членством в группе.'
+      parameters:
+      - in: path
+        name: boardId
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Board
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - student
+      - parent
+      - admin
+  /boards/{boardId}/changes:
+    post:
+      operationId: applyBoardChange
+      x-scenarios:
+      - S5
+      summary: applyBoardChange
+      description: 10 млн × 600 с × 2 изменения/с; ACK 0,1 + 4 доставки по 0,5 КБ отдельно от ACK. Доступ определяется
+        текущим пользователем и членством в группе.
+      parameters:
+      - in: path
+        name: boardId
+        required: true
+        schema: *id001
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: *id001
+        description: 'UUIDv7 не старше 7 суток; хранится вместе с hash тела и результатом. Другой hash с тем же
+          ключом: 409.'
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Receipt
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - student
+      - parent
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/BoardChange
+  /boards/{boardId}/images:
+    post:
+      operationId: uploadBoardImage
+      x-scenarios:
+      - S5
+      summary: uploadBoardImage
+      description: 1% открытий с новым изображением 2 МБ. Доступ определяется текущим пользователем и членством
+        в группе.
+      parameters:
+      - in: path
+        name: boardId
+        required: true
+        schema: *id001
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: *id001
+        description: 'UUIDv7 не старше 7 суток; хранится вместе с hash тела и результатом. Другой hash с тем же
+          ключом: 409.'
+      - in: header
+        name: Content-Digest
+        required: true
+        schema:
+          type: string
+          maxLength: 100
+        description: SHA-256 содержимого; объект пишется по этому ключу.
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/Receipt
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - student
+      - parent
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              $ref: ./schemas.yaml#/Blob
+  /boards/{boardId}/images/{assetId}:
+    get:
+      operationId: getBoardImage
+      x-scenarios:
+      - S5
+      summary: getBoardImage
+      description: 10% открытий со скачиванием изображения 2 МБ. Доступ определяется текущим пользователем и членством
+        в группе.
+      parameters:
+      - in: path
+        name: boardId
+        required: true
+        schema: *id001
+      - in: path
+        name: assetId
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: Операция завершена; повторы возвращают тот же результат.
+          content:
+            application/octet-stream:
+              schema:
+                $ref: ./schemas.yaml#/Blob
+        '401':
+          $ref: ./errors.yaml#/401
+        '403':
+          $ref: ./errors.yaml#/403
+        '404':
+          $ref: ./errors.yaml#/404
+        '409':
+          $ref: ./errors.yaml#/409
+        '422':
+          $ref: ./errors.yaml#/422
+        '429':
+          $ref: ./errors.yaml#/429
+        '500':
+          $ref: ./errors.yaml#/500
+        '503':
+          $ref: ./errors.yaml#/503
+        '504':
+          $ref: ./errors.yaml#/504
+      x-roles:
+      - teacher
+      - student
+      - parent
+      - admin
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: mentoria_session
+x-websocket-specification: ./board-service.asyncapi.yaml
