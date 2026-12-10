@@ -1,0 +1,44 @@
+replicaCount: 3
+autoscaleEnabled: false
+resources:
+  requests:
+    cpu: '1'
+    memory: 2048Mi
+  limits:
+    cpu: '2'
+    memory: 4096Mi
+global:
+  proxy:
+    resources:
+      requests:
+        cpu: '0.5'
+        memory: 256Mi
+      limits:
+        cpu: '1.0'
+        memory: 512Mi
+  defaultPodDisruptionBudget:
+    enabled: true
+meshConfig:
+  defaultConfig:
+    holdApplicationUntilProxyStarts: true
+env:
+  ENABLE_NATIVE_SIDECARS: 'true'
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+    - weight: 100
+      podAffinityTerm:
+        topologyKey: topology.kubernetes.io/zone
+        labelSelector:
+          matchLabels:
+            app: istiod
+pdb:
+  maxUnavailable: 1
+topologySpreadConstraints:
+- maxSkew: 1
+  topologyKey: topology.kubernetes.io/zone
+  whenUnsatisfiable: DoNotSchedule
+  nodeTaintsPolicy: Honor
+  labelSelector:
+    matchLabels:
+      app: istiod

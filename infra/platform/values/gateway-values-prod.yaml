@@ -1,0 +1,37 @@
+replicaCount: 252
+labels: &id001
+  istio: ingressgateway
+resources:
+  requests:
+    cpu: '4'
+    memory: 4096Mi
+  limits:
+    cpu: '8'
+    memory: 8192Mi
+autoscaling:
+  enabled: true
+  minReplicas: 252
+  maxReplicas: 336
+  targetCPUUtilizationPercentage: 65
+service:
+  type: LoadBalancer
+  externalTrafficPolicy: Cluster
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: external
+    service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+    service.beta.kubernetes.io/aws-load-balancer-attributes: load_balancing.cross_zone.enabled=true
+podDisruptionBudget:
+  maxUnavailable: 1
+terminationGracePeriodSeconds: 160
+podAnnotations:
+  inject.istio.io/templates: gateway
+  sidecar.istio.io/inject: 'true'
+  proxy.istio.io/config: '{"terminationDrainDuration": "130s"}'
+topologySpreadConstraints:
+- maxSkew: 1
+  topologyKey: topology.kubernetes.io/zone
+  whenUnsatisfiable: DoNotSchedule
+  nodeTaintsPolicy: Honor
+  labelSelector:
+    matchLabels: *id001

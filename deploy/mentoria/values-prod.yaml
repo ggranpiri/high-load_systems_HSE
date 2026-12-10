@@ -1,0 +1,196 @@
+global:
+  domain: prod.mentoria.example
+  certificateSecret: mentoria-ingress-tls
+  kafka:
+    partitions: 256
+    replication: 3
+    minISR: 2
+  jwtIssuer: https://auth.mentoria.example
+  jwksUri: https://auth.mentoria.example/.well-known/jwks.json
+learning-service:
+  replicaCount: 600
+  resources:
+    requests:
+      cpu: '4'
+      memory: 8192Mi
+    limits:
+      cpu: '8'
+      memory: 16384Mi
+  proxy:
+    cpu: 500m
+    memory: 256Mi
+    cpuLimit: '1'
+    memoryLimit: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 600
+    maxReplicas: 798
+  pdb: true
+  topologySpread: true
+  env:
+    WEB_CONCURRENCY: '4'
+    NODE_CLUSTER_WORKERS: '4'
+    SHUTDOWN_TIMEOUT_SECONDS: '110'
+    KAFKA_MAX_POLL_INTERVAL_MS: '240000'
+    HTTP_POOL_LIMIT: '2048'
+lesson-service:
+  replicaCount: 3
+  resources:
+    requests:
+      cpu: '0.5'
+      memory: 1024Mi
+    limits:
+      cpu: '1.0'
+      memory: 2048Mi
+  proxy:
+    cpu: 500m
+    memory: 256Mi
+    cpuLimit: '1'
+    memoryLimit: 512Mi
+  autoscaling:
+    enabled: false
+    minReplicas: 3
+    maxReplicas: 3
+  pdb: true
+  topologySpread: true
+  env:
+    WEB_CONCURRENCY: '4'
+    NODE_CLUSTER_WORKERS: '4'
+    SHUTDOWN_TIMEOUT_SECONDS: '110'
+    KAFKA_MAX_POLL_INTERVAL_MS: '240000'
+    HTTP_POOL_LIMIT: '2048'
+ai-service:
+  replicaCount: 3
+  resources:
+    requests:
+      cpu: '2'
+      memory: 2048Mi
+    limits:
+      cpu: '4'
+      memory: 4096Mi
+  proxy:
+    cpu: 500m
+    memory: 256Mi
+    cpuLimit: '1'
+    memoryLimit: 512Mi
+  autoscaling:
+    enabled: false
+    minReplicas: 3
+    maxReplicas: 3
+  pdb: true
+  topologySpread: true
+  env:
+    WEB_CONCURRENCY: '4'
+    NODE_CLUSTER_WORKERS: '4'
+    SHUTDOWN_TIMEOUT_SECONDS: '110'
+    KAFKA_MAX_POLL_INTERVAL_MS: '240000'
+    HTTP_POOL_LIMIT: '2048'
+messenger-service:
+  replicaCount: 57
+  resources:
+    requests:
+      cpu: '4'
+      memory: 4096Mi
+    limits:
+      cpu: '8'
+      memory: 8192Mi
+  proxy:
+    cpu: 500m
+    memory: 2048Mi
+    cpuLimit: '1'
+    memoryLimit: 4096Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 57
+    maxReplicas: 75
+  pdb: true
+  topologySpread: true
+  env:
+    WEB_CONCURRENCY: '4'
+    NODE_CLUSTER_WORKERS: '4'
+    SHUTDOWN_TIMEOUT_SECONDS: '110'
+    KAFKA_MAX_POLL_INTERVAL_MS: '240000'
+    HTTP_POOL_LIMIT: '2048'
+board-service:
+  replicaCount: 321
+  resources:
+    requests:
+      cpu: '4'
+      memory: 4096Mi
+    limits:
+      cpu: '8'
+      memory: 8192Mi
+  proxy:
+    cpu: 500m
+    memory: 256Mi
+    cpuLimit: '1'
+    memoryLimit: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 321
+    maxReplicas: 426
+  pdb: true
+  topologySpread: true
+  env:
+    WEB_CONCURRENCY: '4'
+    NODE_CLUSTER_WORKERS: '4'
+    SHUTDOWN_TIMEOUT_SECONDS: '110'
+    KAFKA_MAX_POLL_INTERVAL_MS: '240000'
+    HTTP_POOL_LIMIT: '2048'
+outbox-relay:
+  replicaCount: 18
+  resources:
+    requests:
+      cpu: '2'
+      memory: 1024Mi
+    limits:
+      cpu: '4'
+      memory: 2048Mi
+  proxy:
+    cpu: 500m
+    memory: 256Mi
+    cpuLimit: '1'
+    memoryLimit: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 18
+    maxReplicas: 24
+  pdb: true
+  topologySpread: true
+  env:
+    WEB_CONCURRENCY: '4'
+    NODE_CLUSTER_WORKERS: '4'
+    SHUTDOWN_TIMEOUT_SECONDS: '110'
+    KAFKA_MAX_POLL_INTERVAL_MS: '240000'
+    HTTP_POOL_LIMIT: '2048'
+background-worker:
+  replicaCount: 24
+  resources:
+    requests:
+      cpu: '2'
+      memory: 4096Mi
+    limits:
+      cpu: '4'
+      memory: 8192Mi
+  proxy:
+    cpu: 500m
+    memory: 256Mi
+    cpuLimit: '1'
+    memoryLimit: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 24
+    maxReplicas: 33
+  pdb: true
+  topologySpread: true
+  env:
+    WEB_CONCURRENCY: '4'
+    NODE_CLUSTER_WORKERS: '4'
+    SHUTDOWN_TIMEOUT_SECONDS: '110'
+    KAFKA_MAX_POLL_INTERVAL_MS: '240000'
+    HTTP_POOL_LIMIT: '2048'
+    AI_CONCURRENCY: '512'
+    NOTIFICATION_CONCURRENCY: '256'
+    AI_TIMEOUT_SECONDS: '90'
+    QUEUE_POOLS: ai,notifications
+    AI_MAX_RESIDENT_MIB: '2'

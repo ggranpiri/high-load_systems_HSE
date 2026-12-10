@@ -1,0 +1,27 @@
+apiVersion: v2
+name: mentoria
+version: 0.1.0
+appVersion: 1.0.0
+description: Mentoria services and permanent workers
+dependencies:
+- name: learning-service
+  version: 0.1.0
+  repository: file://../services/learning-service
+- name: lesson-service
+  version: 0.1.0
+  repository: file://../services/lesson-service
+- name: ai-service
+  version: 0.1.0
+  repository: file://../services/ai-service
+- name: messenger-service
+  version: 0.1.0
+  repository: file://../services/messenger-service
+- name: board-service
+  version: 0.1.0
+  repository: file://../services/board-service
+- name: outbox-relay
+  version: 0.1.0
+  repository: file://../services/outbox-relay
+- name: background-worker
+  version: 0.1.0
+  repository: file://../services/background-worker

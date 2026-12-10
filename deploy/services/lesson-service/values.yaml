@@ -1,0 +1,19 @@
+image: registry.example.com/mentoria/lesson-service:1.0.0
+replicaCount: 1
+resources:
+  requests:
+    cpu: '0.1'
+    memory: 256Mi
+  limits:
+    cpu: '0.2'
+    memory: 512Mi
+proxy:
+  cpu: 100m
+  memory: 128Mi
+  cpuLimit: 500m
+  memoryLimit: 256Mi
+autoscaling:
+  enabled: false
+topologySpread: false
+pdb: false
+env: {}

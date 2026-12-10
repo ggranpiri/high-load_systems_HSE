@@ -1,0 +1,71 @@
+controller:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: '0.02'
+      memory: 64Mi
+    limits:
+      cpu: '0.04'
+      memory: 128Mi
+  serviceAccount:
+    name: ebs-csi-controller-sa
+  podDisruptionBudget:
+    enabled: false
+node:
+  resources:
+    requests:
+      cpu: '0.01'
+      memory: 40Mi
+    limits:
+      cpu: '0.02'
+      memory: 80Mi
+  enableWindows: false
+sidecars:
+  provisioner:
+    resources:
+      requests:
+        cpu: '0.01'
+        memory: 32Mi
+      limits:
+        cpu: '0.02'
+        memory: 64Mi
+  attacher:
+    resources:
+      requests:
+        cpu: '0.01'
+        memory: 32Mi
+      limits:
+        cpu: '0.02'
+        memory: 64Mi
+  resizer:
+    resources:
+      requests:
+        cpu: '0.01'
+        memory: 32Mi
+      limits:
+        cpu: '0.02'
+        memory: 64Mi
+  snapshotter:
+    resources:
+      requests:
+        cpu: '0.01'
+        memory: 32Mi
+      limits:
+        cpu: '0.02'
+        memory: 64Mi
+  livenessProbe:
+    resources:
+      requests:
+        cpu: '0.01'
+        memory: 32Mi
+      limits:
+        cpu: '0.02'
+        memory: 64Mi
+  nodeDriverRegistrar:
+    resources:
+      requests:
+        cpu: '0.01'
+        memory: 32Mi
+      limits:
+        cpu: '0.02'
+        memory: 64Mi
