@@ -1,0 +1,195 @@
+global:
+  domain: dev.mentoria.example
+  certificateSecret: mentoria-ingress-tls
+  kafka:
+    partitions: 3
+    replication: 2
+    minISR: 1
+  jwtIssuer: https://auth.mentoria.example
+  jwksUri: https://auth.mentoria.example/.well-known/jwks.json
+learning-service:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: '0.25'
+      memory: 512Mi
+    limits:
+      cpu: '0.5'
+      memory: 1024Mi
+  proxy:
+    cpu: 100m
+    memory: 128Mi
+    cpuLimit: 500m
+    memoryLimit: 256Mi
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 1
+  pdb: false
+  topologySpread: false
+  env:
+    WEB_CONCURRENCY: '1'
+    NODE_CLUSTER_WORKERS: '1'
+    SHUTDOWN_TIMEOUT_SECONDS: '110'
+    KAFKA_MAX_POLL_INTERVAL_MS: '240000'
+    HTTP_POOL_LIMIT: '32'
+lesson-service:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: '0.1'
+      memory: 256Mi
+    limits:
+      cpu: '0.2'
+      memory: 512Mi
+  proxy:
+    cpu: 100m
+    memory: 128Mi
+    cpuLimit: 500m
+    memoryLimit: 256Mi
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 1
+  pdb: false
+  topologySpread: false
+  env:
+    WEB_CONCURRENCY: '1'
+    NODE_CLUSTER_WORKERS: '1'
+    SHUTDOWN_TIMEOUT_SECONDS: '110'
+    KAFKA_MAX_POLL_INTERVAL_MS: '240000'
+    HTTP_POOL_LIMIT: '32'
+ai-service:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: '0.1'
+      memory: 256Mi
+    limits:
+      cpu: '0.2'
+      memory: 512Mi
+  proxy:
+    cpu: 100m
+    memory: 128Mi
+    cpuLimit: 500m
+    memoryLimit: 256Mi
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 1
+  pdb: false
+  topologySpread: false
+  env:
+    WEB_CONCURRENCY: '1'
+    NODE_CLUSTER_WORKERS: '1'
+    SHUTDOWN_TIMEOUT_SECONDS: '110'
+    KAFKA_MAX_POLL_INTERVAL_MS: '240000'
+    HTTP_POOL_LIMIT: '32'
+messenger-service:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: '0.25'
+      memory: 512Mi
+    limits:
+      cpu: '0.5'
+      memory: 1024Mi
+  proxy:
+    cpu: 100m
+    memory: 128Mi
+    cpuLimit: 500m
+    memoryLimit: 256Mi
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 1
+  pdb: false
+  topologySpread: false
+  env:
+    WEB_CONCURRENCY: '1'
+    NODE_CLUSTER_WORKERS: '1'
+    SHUTDOWN_TIMEOUT_SECONDS: '110'
+    KAFKA_MAX_POLL_INTERVAL_MS: '240000'
+    HTTP_POOL_LIMIT: '32'
+board-service:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: '0.25'
+      memory: 512Mi
+    limits:
+      cpu: '0.5'
+      memory: 1024Mi
+  proxy:
+    cpu: 100m
+    memory: 128Mi
+    cpuLimit: 500m
+    memoryLimit: 256Mi
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 1
+  pdb: false
+  topologySpread: false
+  env:
+    WEB_CONCURRENCY: '1'
+    NODE_CLUSTER_WORKERS: '1'
+    SHUTDOWN_TIMEOUT_SECONDS: '110'
+    KAFKA_MAX_POLL_INTERVAL_MS: '240000'
+    HTTP_POOL_LIMIT: '32'
+outbox-relay:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: '0.1'
+      memory: 256Mi
+    limits:
+      cpu: '0.2'
+      memory: 512Mi
+  proxy:
+    cpu: 100m
+    memory: 128Mi
+    cpuLimit: 500m
+    memoryLimit: 256Mi
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 1
+  pdb: false
+  topologySpread: false
+  env:
+    WEB_CONCURRENCY: '1'
+    NODE_CLUSTER_WORKERS: '1'
+    SHUTDOWN_TIMEOUT_SECONDS: '110'
+    KAFKA_MAX_POLL_INTERVAL_MS: '240000'
+    HTTP_POOL_LIMIT: '32'
+background-worker:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: '0.25'
+      memory: 512Mi
+    limits:
+      cpu: '0.5'
+      memory: 1024Mi
+  proxy:
+    cpu: 100m
+    memory: 128Mi
+    cpuLimit: 500m
+    memoryLimit: 256Mi
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 1
+  pdb: false
+  topologySpread: false
+  env:
+    WEB_CONCURRENCY: '1'
+    NODE_CLUSTER_WORKERS: '1'
+    SHUTDOWN_TIMEOUT_SECONDS: '110'
+    KAFKA_MAX_POLL_INTERVAL_MS: '240000'
+    HTTP_POOL_LIMIT: '32'
+    AI_CONCURRENCY: '4'
+    NOTIFICATION_CONCURRENCY: '8'
+    AI_TIMEOUT_SECONDS: '90'
+    QUEUE_POOLS: ai,notifications

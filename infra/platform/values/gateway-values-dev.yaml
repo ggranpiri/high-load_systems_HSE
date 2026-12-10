@@ -1,0 +1,30 @@
+replicaCount: 1
+labels:
+  istio: ingressgateway
+resources:
+  requests:
+    cpu: '0.25'
+    memory: 256Mi
+  limits:
+    cpu: '0.5'
+    memory: 512Mi
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 1
+  targetCPUUtilizationPercentage: 65
+service:
+  type: LoadBalancer
+  externalTrafficPolicy: Cluster
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: external
+    service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+    service.beta.kubernetes.io/aws-load-balancer-attributes: load_balancing.cross_zone.enabled=true
+podDisruptionBudget: {}
+terminationGracePeriodSeconds: 160
+podAnnotations:
+  inject.istio.io/templates: gateway
+  sidecar.istio.io/inject: 'true'
+  proxy.istio.io/config: '{"terminationDrainDuration": "130s"}'
+topologySpreadConstraints: []

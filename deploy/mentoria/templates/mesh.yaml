@@ -1,0 +1,102 @@
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata: {name: mentoria}
+spec:
+  selector: {istio: ingressgateway}
+  servers:
+  - port: {number: 443, name: https, protocol: HTTPS}
+    hosts: [{{ .Values.global.domain | quote }}]
+    tls: {mode: SIMPLE, credentialName: {{ .Values.global.certificateSecret }}}
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata: {name: mentoria}
+spec:
+  hosts: [{{ .Values.global.domain | quote }}]
+  gateways: [mentoria]
+  http:
+  {{- range $service, $prefixes := dict "learning-service" (list "works" "task-assets") "lesson-service" (list "lessons") "ai-service" (list "ai") "messenger-service" (list "chats" "notifications" "attachments" "notification-preferences") "board-service" (list "boards") }}
+  - match:
+    {{- range $prefix := $prefixes }}
+    - uri: {exact: {{ printf "/v1/%s" $prefix | quote }}}
+    - uri: {prefix: {{ printf "/v1/%s/" $prefix | quote }}}
+    {{- end }}
+    route:
+    - destination: {host: {{ $service }}, port: {number: 8080}}
+    timeout: 0s
+  {{- end }}
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata: {name: default}
+spec:
+  mtls: {mode: STRICT}
+{{- range $service := list "board-service" "messenger-service" }}
+---
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata: {name: {{ $service }}}
+spec:
+  host: {{ $service }}.mentoria.svc.cluster.local
+  trafficPolicy:
+    loadBalancer:
+      consistentHash: {httpHeaderName: x-mentoria-routing-key}
+{{- end }}
+---
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: mentoria-routing-key
+  namespace: istio-ingress
+spec:
+  workloadSelector:
+    labels: {istio: ingressgateway}
+  configPatches:
+  - applyTo: HTTP_FILTER
+    match:
+      context: GATEWAY
+      listener:
+        filterChain:
+          filter: {name: envoy.filters.network.http_connection_manager, subFilter: {name: envoy.filters.http.router}}
+    patch:
+      operation: INSERT_BEFORE
+      value:
+        name: envoy.filters.http.lua
+        typed_config:
+          '@type': type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua
+          defaultSourceCode:
+            inlineString: |
+              function envoy_on_request(h)
+                local path = h:headers():get(":path") or ""
+                local key = path:match("^/v1/boards/([^/?]+)") or path:match("^/v1/chats/([^/?]+)")
+                h:headers():remove("x-mentoria-routing-key")
+                if key then h:headers():add("x-mentoria-routing-key", key) end
+              end
+---
+apiVersion: security.istio.io/v1
+kind: RequestAuthentication
+metadata:
+  name: mentoria-jwt
+  namespace: istio-ingress
+spec:
+  selector:
+    matchLabels: {istio: ingressgateway}
+  jwtRules:
+  - issuer: {{ .Values.global.jwtIssuer | quote }}
+    jwksUri: {{ .Values.global.jwksUri | quote }}
+    forwardOriginalToken: true
+    fromHeaders: [{name: Authorization, prefix: "Bearer "}]
+    fromCookies: [mentoria_session]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: mentoria-authenticated
+  namespace: istio-ingress
+spec:
+  selector:
+    matchLabels: {istio: ingressgateway}
+  action: ALLOW
+  rules:
+  - from:
+    - source: {requestPrincipals: ["*"]}

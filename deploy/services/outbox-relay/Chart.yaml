@@ -1,0 +1,8 @@
+apiVersion: v2
+name: outbox-relay
+version: 0.1.0
+appVersion: 1.0.0
+dependencies:
+- name: mentoria-common
+  version: 0.1.0
+  repository: file://../../common

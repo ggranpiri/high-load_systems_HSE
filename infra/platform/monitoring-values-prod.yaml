@@ -1,0 +1,68 @@
+crds:
+  enabled: true
+defaultRules:
+  create: false
+grafana:
+  enabled: false
+alertmanager:
+  enabled: false
+nodeExporter:
+  enabled: false
+kubeStateMetrics:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+prometheusOperator:
+  enabled: true
+  replicas: 1
+  admissionWebhooks:
+    enabled: false
+  resources:
+    requests:
+      cpu: '0.4'
+      memory: 768Mi
+    limits:
+      cpu: '0.8'
+      memory: 1536Mi
+  prometheusConfigReloader:
+    resources:
+      requests:
+        cpu: '0.1'
+        memory: 128Mi
+      limits:
+        cpu: '0.2'
+        memory: 256Mi
+  tls:
+    enabled: false
+prometheus:
+  enabled: true
+  prometheusSpec:
+    replicas: 2
+    resources:
+      requests:
+        cpu: '0.7'
+        memory: 3520Mi
+      limits:
+        cpu: '1.4'
+        memory: 7040Mi
+    retention: 7d
+    retentionSize: 40GB
+    scrapeInterval: 30s
+    podMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorNamespaceSelector: {}
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          accessModes:
+          - ReadWriteOnce
+          resources:
+            requests:
+              storage: 50Gi
+    podAntiAffinity: hard
+    podAntiAffinityTopologyKey: topology.kubernetes.io/zone

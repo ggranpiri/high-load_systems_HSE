@@ -1,0 +1,15 @@
+{
+  "opentofu": "1.11.0",
+  "aws_provider": "6.20.0",
+  "helm_provider": "2.17.0",
+  "kubernetes_provider": "2.38.0",
+  "random_provider": "3.7.2",
+  "kubernetes": "1.35.0",
+  "istio": "1.32.0",
+  "kube_prometheus_stack": "94.7.1",
+  "aws_load_balancer_controller": "3.7.1",
+  "metrics_server": "3.14.0",
+  "kubeconform": "0.7.0",
+  "aws_ebs_csi_driver": "2.69.0",
+  "plantuml": "1.2026.10"
+}

@@ -1,0 +1,24 @@
+dependencies:
+- name: learning-service
+  repository: file://../services/learning-service
+  version: 0.1.0
+- name: lesson-service
+  repository: file://../services/lesson-service
+  version: 0.1.0
+- name: ai-service
+  repository: file://../services/ai-service
+  version: 0.1.0
+- name: messenger-service
+  repository: file://../services/messenger-service
+  version: 0.1.0
+- name: board-service
+  repository: file://../services/board-service
+  version: 0.1.0
+- name: outbox-relay
+  repository: file://../services/outbox-relay
+  version: 0.1.0
+- name: background-worker
+  repository: file://../services/background-worker
+  version: 0.1.0
+digest: sha256:cacad9412d0e5e1e00058cf26adee0d9547420aa27a20d7c9329962065e06fc0
+generated: "2026-12-10T12:38:50.442711+03:00"

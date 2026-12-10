@@ -1,0 +1,9 @@
+global:
+  domain: dev.mentoria.example
+  certificateSecret: mentoria-ingress-tls
+  kafka:
+    partitions: 3
+    replication: 2
+    minISR: 1
+  jwtIssuer: https://auth.mentoria.example
+  jwksUri: https://auth.mentoria.example/.well-known/jwks.json

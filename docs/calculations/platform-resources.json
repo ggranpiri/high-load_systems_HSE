@@ -1,0 +1,162 @@
+{
+  "services": {
+    "learning-service": {
+      "cpu": 4,
+      "memory_mib": 8192,
+      "demand_cpu": 1036.1458333333333,
+      "required": 399,
+      "minimum": 600,
+      "maximum": 798,
+      "hpa": true,
+      "proxy_memory_mib": 256
+    },
+    "lesson-service": {
+      "cpu": 0.5,
+      "memory_mib": 1024,
+      "demand_cpu": 0.14583333333333334,
+      "required": 1,
+      "minimum": 3,
+      "maximum": 3,
+      "hpa": false,
+      "proxy_memory_mib": 256
+    },
+    "ai-service": {
+      "cpu": 2,
+      "memory_mib": 2048,
+      "demand_cpu": 0.45694444444444443,
+      "required": 1,
+      "minimum": 3,
+      "maximum": 3,
+      "hpa": false,
+      "proxy_memory_mib": 256
+    },
+    "messenger-service": {
+      "cpu": 4,
+      "memory_mib": 4096,
+      "demand_cpu": 95.81250000000001,
+      "required": 37,
+      "minimum": 57,
+      "maximum": 75,
+      "hpa": true,
+      "proxy_memory_mib": 2048
+    },
+    "board-service": {
+      "cpu": 4,
+      "memory_mib": 4096,
+      "demand_cpu": 552.0447916666666,
+      "required": 213,
+      "minimum": 321,
+      "maximum": 426,
+      "hpa": true,
+      "proxy_memory_mib": 256
+    },
+    "outbox-relay": {
+      "cpu": 2,
+      "memory_mib": 1024,
+      "demand_cpu": 14.495833333333335,
+      "required": 12,
+      "minimum": 18,
+      "maximum": 24,
+      "hpa": true,
+      "proxy_memory_mib": 256
+    },
+    "background-worker": {
+      "cpu": 2,
+      "memory_mib": 4096,
+      "demand_cpu": 19.796388888888888,
+      "required": 16,
+      "minimum": 24,
+      "maximum": 33,
+      "hpa": true,
+      "proxy_memory_mib": 256
+    },
+    "gateway": {
+      "cpu": 4,
+      "memory_mib": 4096,
+      "demand_cpu": 432.1390207166667,
+      "required": 167,
+      "minimum": 252,
+      "maximum": 336,
+      "hpa": true,
+      "proxy_memory_mib": 256
+    }
+  },
+  "workload": {
+    "L1": 1851.851851851852,
+    "L2": 1111111.111111111,
+    "L3": 37037.03703703704,
+    "L4": 1851.851851851852,
+    "L5": 1851.851851851852,
+    "V1": 92.5925925925926,
+    "A1": 46.2962962962963,
+    "A2": 694.4444444444445,
+    "A3": 37.03703703703704,
+    "A4": 4.62962962962963,
+    "M0": 2314.814814814815,
+    "M1": 23148.14814814815,
+    "M2": 4629.62962962963,
+    "M3": 9259.25925925926,
+    "M4": 462.962962962963,
+    "M5": 4166.666666666667,
+    "B0": 462.962962962963,
+    "B1": 462.962962962963,
+    "B2": 555555.5555555555,
+    "B3": 4.62962962962963,
+    "B4": 46.2962962962963,
+    "L6": 2314.814814814815,
+    "L7": 231.4814814814815,
+    "L8": 1851.851851851852,
+    "M6": 46.2962962962963,
+    "V2": 92.5925925925926,
+    "H1": 92592.5925925926,
+    "H2": 18518.51851851852
+  },
+  "event_rate": 27611.111111111113,
+  "http_rate": 1759629.6296296294,
+  "frames": 2475925.925925926,
+  "dev": {
+    "learning-service": [
+      0.25,
+      512
+    ],
+    "lesson-service": [
+      0.1,
+      256
+    ],
+    "ai-service": [
+      0.1,
+      256
+    ],
+    "messenger-service": [
+      0.25,
+      512
+    ],
+    "board-service": [
+      0.25,
+      512
+    ],
+    "outbox-relay": [
+      0.1,
+      256
+    ],
+    "background-worker": [
+      0.25,
+      512
+    ]
+  },
+  "requests": {
+    "app_cpu": 7342.5,
+    "app_memory_mib": 10617600,
+    "platform_cpu": 6.62,
+    "platform_memory_mib": 16256,
+    "canary_cpu": 4.5,
+    "canary_memory_mib": 8448,
+    "daemon_cpu": 6.12,
+    "daemon_memory_mib": 21216,
+    "total_cpu": 7359.74,
+    "total_memory_mib": 10663520
+  },
+  "nodes_per_zone": 68,
+  "dev_cpu": 3.29,
+  "dev_memory_mib": 5800
+}

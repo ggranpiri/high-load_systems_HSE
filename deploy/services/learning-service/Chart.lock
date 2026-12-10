@@ -1,0 +1,6 @@
+dependencies:
+- name: mentoria-common
+  repository: file://../../common
+  version: 0.1.0
+digest: sha256:d50b04a1c6dc33844c647b6e5eb7e12ec399a1c514be1ba1d5faf71f02801153
+generated: "2026-12-10T12:38:48.690126+03:00"

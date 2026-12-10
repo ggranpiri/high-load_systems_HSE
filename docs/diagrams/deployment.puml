@@ -1,0 +1,68 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Deployment>
+LAYOUT_TOP_DOWN()
+title Mentoria — prod / AWS (целевое развёртывание)
+Person(user, "Ученик / преподаватель / родитель")
+System_Ext(media, "Видеопровайдер", "WebRTC / TURN")
+System_Ext(llm, "LLM API", "HTTPS")
+Deployment_Node(primary, "eu-central-1 · основной регион", "AWS / 3 AZ") {
+ Deployment_Node(nlb, "Публичные подсети · 3 AZ", "EIP + NLB") {
+  Container(nlbEntry, "Внешний балансировщик", "AWS NLB", "EIP по одному на AZ")
+ }
+ Deployment_Node(eks, "EKS 1.35 · private subnets", "3 node groups: 68 × m7i.16xlarge / AZ") {
+  Container(edge, "Ingress", "Istio Envoy", "252–336 pod; 4 CPU / 4 GiB")
+  Container(learning, "learning-service", "FastAPI", "600–798 pod")
+  Container(lesson, "lesson-service", "FastAPI", "3 pod")
+  Container(ai, "ai-service", "FastAPI", "3 pod")
+  Container(messenger, "messenger-service", "FastAPI / WSS", "57–75 pod")
+  Container(board, "board-service", "Node.js / WSS", "321–426 pod")
+  Container(relay, "outbox-relay", "Python", "18–24 pod")
+  Container(worker, "background-worker", "Python", "24–33 pod; AI + уведомления")
+  Container(platform, "Платформа", "istiod · Prometheus Operator · Prometheus", "metrics-server · LB controller · EBS CSI")
+ }
+ Deployment_Node(data, "Managed data plane", "Приватные подсети / 3 AZ") {
+  ContainerDb(pg, "PostgreSQL", "RDS 17", "512 shard; Multi-AZ; 2048 GiB/shard")
+  ContainerDb(cache, "Redis Cluster", "ElastiCache 7.1", "8 shard × 3 копии")
+  ContainerQueue(kafka, "Kafka", "MSK 3.8.x", "3 broker; RF=3; 2048 GiB/broker")
+  ContainerDb(s3, "Файлы", "S3 Standard", "3769.5 TB; versioning")
+ }
+}
+Deployment_Node(dr, "eu-west-1 · резервный регион", "AWS / 3 AZ / warm standby") {
+ Container(drApps, "Полная копия EKS и платформы", "204 worker nodes + те же chart", "До переключения ACTIVE_REGION=false")
+ ContainerDb(drPg, "RDS DR", "512 cross-region replicas / Multi-AZ", "Асинхронно; ограничение лага приложением")
+ ContainerDb(drCache, "Redis + Kafka", "Та же конфигурация", "Кэш прогревается; очередь восстанавливается из outbox")
+ ContainerDb(drS3, "Файлы DR", "S3 Standard", "Вторая синхронная запись перед ACK")
+}
+Rel(user, nlbEntry, "HTTPS / WSS")
+Rel(nlbEntry, edge, "TCP 443")
+Rel(edge, learning, "mTLS / HTTP")
+Rel(edge, lesson, "mTLS / HTTP")
+Rel(edge, ai, "mTLS / HTTP")
+Rel(edge, messenger, "mTLS / WSS")
+Rel(edge, board, "mTLS / WSS")
+Rel(learning, pg, "TLS / SQL")
+Rel(lesson, pg, "TLS / SQL")
+Rel(ai, pg, "TLS / SQL")
+Rel(messenger, pg, "TLS / SQL")
+Rel(board, pg, "TLS / SQL")
+Rel(learning, cache, "TLS / RESP")
+Rel(learning, s3, "HTTPS")
+Rel(board, s3, "HTTPS")
+Rel(ai, s3, "HTTPS")
+Rel(messenger, s3, "HTTPS")
+Rel(relay, pg, "Outbox / SQL")
+Rel(relay, kafka, "TLS / producer ACK=all")
+Rel(kafka, worker, "TLS / consumer")
+Rel(kafka, messenger, "Fan-out")
+Rel(kafka, board, "Fan-out")
+Rel(worker, pg, "Результат + дедупликация")
+Rel(worker, llm, "HTTPS / async")
+Rel(lesson, media, "HTTPS / signaling")
+Rel(user, media, "WebRTC / TURN")
+Rel(pg, drPg, "Async WAL")
+Rel(s3, drS3, "Приложение делает dual PUT")
+Rel(drApps, drPg, "После promotion")
+Rel(drApps, drCache, "После переключения")
+Rel(drApps, drS3, "HTTPS")
+@enduml

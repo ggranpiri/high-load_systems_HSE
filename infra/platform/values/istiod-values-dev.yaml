@@ -1,0 +1,28 @@
+replicaCount: 1
+autoscaleEnabled: false
+resources:
+  requests:
+    cpu: '0.25'
+    memory: 256Mi
+  limits:
+    cpu: '0.5'
+    memory: 512Mi
+global:
+  proxy:
+    resources:
+      requests:
+        cpu: '0.1'
+        memory: 128Mi
+      limits:
+        cpu: '0.2'
+        memory: 256Mi
+  defaultPodDisruptionBudget:
+    enabled: false
+meshConfig:
+  defaultConfig:
+    holdApplicationUntilProxyStarts: true
+env:
+  ENABLE_NATIVE_SIDECARS: 'true'
+affinity: {}
+pdb:
+  maxUnavailable: 1
