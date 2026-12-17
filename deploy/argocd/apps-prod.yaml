@@ -1,0 +1,54 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mentoria-apps-prod
+  namespace: argocd
+spec:
+  project: mentoria-prod
+  source:
+    repoURL: https://github.com/ggranpiri/high-load_systems_HSE.git
+    targetRevision: hw4-v1
+    path: deploy/mentoria
+    helm:
+      releaseName: mentoria
+      valueFiles:
+      - values-prod.yaml
+  destination:
+    server: https://kubernetes.prod.mentoria.example
+    namespace: mentoria
+  syncPolicy:
+    syncOptions:
+    - RespectIgnoreDifferences=true
+    - PruneLast=true
+    - FailOnSharedResource=true
+  ignoreDifferences:
+  - group: apps
+    kind: Deployment
+    namespace: mentoria
+    name: learning-service
+    jsonPointers:
+    - /spec/replicas
+  - group: apps
+    kind: Deployment
+    namespace: mentoria
+    name: messenger-service
+    jsonPointers:
+    - /spec/replicas
+  - group: apps
+    kind: Deployment
+    namespace: mentoria
+    name: board-service
+    jsonPointers:
+    - /spec/replicas
+  - group: apps
+    kind: Deployment
+    namespace: mentoria
+    name: outbox-relay
+    jsonPointers:
+    - /spec/replicas
+  - group: apps
+    kind: Deployment
+    namespace: mentoria
+    name: background-worker
+    jsonPointers:
+    - /spec/replicas

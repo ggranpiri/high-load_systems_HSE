@@ -1,0 +1,2 @@
+environment: prod
+scrapeInterval: 15s

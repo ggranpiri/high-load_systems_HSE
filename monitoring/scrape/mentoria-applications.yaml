@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: mentoria-applications
+  namespace: monitoring
+  labels:
+    mentoria-monitoring: 'true'
+spec:
+  namespaceSelector:
+    matchNames:
+    - '{{ .Values.appNamespace }}'
+  selector:
+    matchLabels:
+      mentoria.io/component: application
+  podMetricsEndpoints:
+  - port: metrics
+    path: /metrics
+    interval: '{{ .Values.scrapeInterval }}'
+    scrapeTimeout: 10s
+    honorLabels: false

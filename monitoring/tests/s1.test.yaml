@@ -1,0 +1,140 @@
+rule_files:
+- s1-rules.yaml
+evaluation_interval: 30s
+tests:
+- name: healthy
+  interval: 1m
+  input_series:
+  - series: istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code="200"}
+    values: 0+1000x80
+  - series: istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code="503"}
+    values: 0+0x80
+  - series: istio_request_duration_milliseconds_count{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork"}
+    values: 0+1000x80
+  - series: istio_request_duration_milliseconds_bucket{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork",le="1000"}
+    values: 0+1000x80
+  alert_rule_test: &id001
+  - eval_time: 70m
+    alertname: MentoriaS1AvailabilityFastBurn
+    exp_alerts: []
+  - eval_time: 70m
+    alertname: MentoriaS1LatencyFastBurn
+    exp_alerts: []
+  promql_expr_test:
+  - expr: mentoria:s1_availability:ratio30d
+    eval_time: 70m
+    exp_samples: []
+  - expr: mentoria:s1_latency:ratio30d
+    eval_time: 70m
+    exp_samples: []
+- name: no-traffic-is-not-100-percent
+  interval: 1m
+  input_series:
+  - series: istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code="200"}
+    values: 0+0x80
+  - series: istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code="503"}
+    values: 0+0x80
+  - series: istio_request_duration_milliseconds_count{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork"}
+    values: 0+0x80
+  - series: istio_request_duration_milliseconds_bucket{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork",le="1000"}
+    values: 0+0x80
+  alert_rule_test: *id001
+  promql_expr_test:
+  - expr: mentoria:s1_availability:ratio30d
+    eval_time: 70m
+    exp_samples: []
+  - expr: mentoria:s1_latency:ratio30d
+    eval_time: 70m
+    exp_samples: []
+- name: both-windows
+  interval: 1m
+  input_series:
+  - series: istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code="200"}
+    values: 0+980x80
+  - series: istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code="503"}
+    values: 0+20x80
+  - series: istio_request_duration_milliseconds_count{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork"}
+    values: 0+1000x80
+  - series: istio_request_duration_milliseconds_bucket{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork",le="1000"}
+    values: 0+800x80
+  alert_rule_test:
+  - eval_time: 70m
+    alertname: MentoriaS1AvailabilityFastBurn
+    exp_alerts:
+    - exp_labels:
+        severity: page
+        scenario: S1
+        indicator: availability
+      exp_annotations:
+        summary: 'S1: выполнение ДЗ — ошибки запросов'
+        description: Бюджет ошибок расходуется быстрее допустимого в 14,4 раза одновременно за 1 час и 5 минут; условие длится
+          2 минуты.
+  - eval_time: 70m
+    alertname: MentoriaS1LatencyFastBurn
+    exp_alerts:
+    - exp_labels:
+        severity: page
+        scenario: S1
+        indicator: latency
+      exp_annotations:
+        summary: 'S1: выполнение ДЗ — медленное получение работы'
+        description: Бюджет ошибок расходуется быстрее допустимого в 14,4 раза одновременно за 1 час и 5 минут; условие длится
+          2 минуты.
+- name: long-window-only
+  interval: 1m
+  input_series:
+  - series: istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code="200"}
+    values: 0+980x60 59800+1000x19
+  - series: istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code="503"}
+    values: 0+20x60 1200+0x19
+  - series: istio_request_duration_milliseconds_count{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork"}
+    values: 0+1000x80
+  - series: istio_request_duration_milliseconds_bucket{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork",le="1000"}
+    values: 0+800x60 49000+1000x19
+  alert_rule_test:
+  - eval_time: 70m
+    alertname: MentoriaS1AvailabilityFastBurn
+    exp_alerts: []
+  - eval_time: 70m
+    alertname: MentoriaS1LatencyFastBurn
+    exp_alerts: []
+- name: short-window-only
+  interval: 1m
+  input_series:
+  - series: istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code="200"}
+    values: 0+1000x65 65900+900x14
+  - series: istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code="503"}
+    values: 0+0x65 100+100x14
+  - series: istio_request_duration_milliseconds_count{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork"}
+    values: 0+1000x80
+  - series: istio_request_duration_milliseconds_bucket{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork",le="1000"}
+    values: 0+1000x65 65700+700x14
+  alert_rule_test:
+  - eval_time: 70m
+    alertname: MentoriaS1AvailabilityFastBurn
+    exp_alerts: []
+  - eval_time: 70m
+    alertname: MentoriaS1LatencyFastBurn
+    exp_alerts: []
+- name: full-30-days-not-last-day
+  interval: 30m
+  input_series:
+  - series: istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code="200"}
+    values: 0+490x1392 682580+500x47
+  - series: istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code="503"}
+    values: 0+10x1392 13920+0x47
+  - series: istio_request_duration_milliseconds_count{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork"}
+    values: 0+500x1440
+  - series: istio_request_duration_milliseconds_bucket{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork",le="1000"}
+    values: 0+450x1392 626900+500x47
+  promql_expr_test:
+  - expr: mentoria:s1_availability:ratio30d < bool 0.999
+    eval_time: 30d
+    exp_samples:
+    - labels: '{scenario="S1"}'
+      value: 1
+  - expr: mentoria:s1_latency:ratio30d < bool 0.99
+    eval_time: 30d
+    exp_samples:
+    - labels: '{scenario="S1"}'
+      value: 1

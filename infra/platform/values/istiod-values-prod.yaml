@@ -21,6 +21,11 @@ global:
 meshConfig:
   defaultConfig:
     holdApplicationUntilProxyStarts: true
+  defaultHttpRetryPolicy:
+    attempts: 0
+  defaultInboundHttpRetryPolicy:
+    attempts: 0
+  enablePrometheusMerge: false
 env:
   ENABLE_NATIVE_SIDECARS: 'true'
 affinity:

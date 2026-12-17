@@ -4,7 +4,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $name }}
-  labels: {app: {{ $name }}}
+  labels: {app: {{ $name }}, mentoria.io/component: application}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -16,9 +16,10 @@ spec:
     matchLabels: {app: {{ $name }}}
   template:
     metadata:
-      labels: {app: {{ $name }}}
+      labels: {app: {{ $name }}, mentoria.io/component: application}
       annotations:
         sidecar.istio.io/inject: "true"
+        prometheus.istio.io/merge-metrics: "false"
         sidecar.istio.io/nativeSidecar: "true"
         sidecar.istio.io/proxyCPU: {{ .Values.proxy.cpu | quote }}
         sidecar.istio.io/proxyMemory: {{ .Values.proxy.memory | quote }}
@@ -125,15 +126,4 @@ spec:
   selector:
     matchLabels: {app: {{ $name }}}
 {{- end }}
----
-apiVersion: monitoring.coreos.com/v1
-kind: PodMonitor
-metadata:
-  name: {{ $name }}
-  labels: {release: monitoring}
-spec:
-  selector:
-    matchLabels: {app: {{ $name }}}
-  podMetricsEndpoints:
-  - {port: metrics, path: /metrics, interval: 30s}
 {{- end -}}

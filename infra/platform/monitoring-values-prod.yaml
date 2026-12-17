@@ -49,12 +49,14 @@ prometheus:
       limits:
         cpu: '1.4'
         memory: 7040Mi
-    retention: 7d
-    retentionSize: 40GB
-    scrapeInterval: 30s
+    retention: 35d
+    retentionSize: 350GB
+    scrapeInterval: 15s
     podMonitorSelectorNilUsesHelmValues: false
     serviceMonitorSelectorNilUsesHelmValues: false
-    podMonitorNamespaceSelector: {}
+    podMonitorNamespaceSelector:
+      matchNames:
+      - monitoring
     storageSpec:
       volumeClaimTemplate:
         spec:
@@ -63,6 +65,29 @@ prometheus:
           - ReadWriteOnce
           resources:
             requests:
-              storage: 50Gi
+              storage: 400Gi
     podAntiAffinity: hard
     podAntiAffinityTopologyKey: topology.kubernetes.io/zone
+    evaluationInterval: 30s
+    podMonitorSelector:
+      matchLabels:
+        mentoria-monitoring: 'true'
+    serviceMonitorSelector:
+      matchLabels:
+        release: monitoring
+    ruleSelectorNilUsesHelmValues: false
+    ruleSelector:
+      matchLabels:
+        mentoria-monitoring: 'true'
+    ruleNamespaceSelector:
+      matchNames:
+      - monitoring
+    externalLabels:
+      environment: prod
+    alertingEndpoints:
+    - namespace: monitoring
+      name: alertmanager
+      port: web
+    alertRelabelConfigs:
+    - action: labeldrop
+      regex: prometheus_replica

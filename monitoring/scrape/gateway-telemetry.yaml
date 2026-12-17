@@ -1,0 +1,29 @@
+apiVersion: telemetry.istio.io/v1
+kind: Telemetry
+metadata:
+  name: mentoria-scenarios
+  namespace: '{{ .Values.gatewayNamespace }}'
+spec:
+  selector:
+    matchLabels:
+      istio: ingressgateway
+  metrics:
+  - providers:
+    - name: prometheus
+    overrides:
+    - match:
+        metric: REQUEST_COUNT
+        mode: CLIENT
+      tagOverrides:
+        scenario:
+          value: 'request.url_path.matches(''^/v1/(works|task-assets)(/.*)?$'') ? ''S1'' : ''other'''
+        operation:
+          value: 'request.method == ''GET'' && request.url_path.matches(''^/v1/works/[^/]+$'') ? ''getWork'' : ''other'''
+    - match:
+        metric: REQUEST_DURATION
+        mode: CLIENT
+      tagOverrides:
+        scenario:
+          value: 'request.url_path.matches(''^/v1/(works|task-assets)(/.*)?$'') ? ''S1'' : ''other'''
+        operation:
+          value: 'request.method == ''GET'' && request.url_path.matches(''^/v1/works/[^/]+$'') ? ''getWork'' : ''other'''

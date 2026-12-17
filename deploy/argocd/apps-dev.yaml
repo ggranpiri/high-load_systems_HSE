@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mentoria-apps-dev
+  namespace: argocd
+spec:
+  project: mentoria-dev
+  source:
+    repoURL: https://github.com/ggranpiri/high-load_systems_HSE.git
+    targetRevision: hw4
+    path: deploy/mentoria
+    helm:
+      releaseName: mentoria
+      valueFiles:
+      - values-dev.yaml
+  destination:
+    server: https://kubernetes.dev.mentoria.example
+    namespace: mentoria
+  syncPolicy:
+    syncOptions:
+    - RespectIgnoreDifferences=true
+    - PruneLast=true
+    - FailOnSharedResource=true
+    automated:
+      prune: true
+      selfHeal: true
+      allowEmpty: false

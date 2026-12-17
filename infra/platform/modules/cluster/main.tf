@@ -124,7 +124,7 @@ resource "helm_release" "monitoring" {
   version          = "94.7.1"
   namespace        = "monitoring"
   create_namespace = true
-  values           = [file(var.monitoring_values_file)]
+  values           = [file(var.monitoring_values_file), yamlencode({ prometheus = { prometheusSpec = { externalLabels = { environment = var.environment, cluster = var.connection.cluster_name } } } })]
   depends_on       = [kubernetes_storage_class_v1.gp3, helm_release.ebs]
 }
 resource "helm_release" "metrics" {
@@ -136,17 +136,10 @@ resource "helm_release" "metrics" {
   create_namespace = true
   values           = [file("${local.values_dir}/metrics-values-${var.environment}.yaml")]
 }
-resource "helm_release" "applications" {
-  name      = "mentoria"
-  chart     = abspath("${path.module}/../../../../deploy/mentoria")
-  namespace = kubernetes_namespace_v1.apps.metadata[0].name
-  values = [file("${path.module}/../../../../deploy/mentoria/values-${var.environment}.yaml"), yamlencode({
-    global = {
-      domain            = var.domain,
-      certificateSecret = var.certificate_secret, jwtIssuer = var.runtime_secrets["JWT_ISSUER"], jwksUri = var.runtime_secrets["JWT_JWKS_URL"]
-    }
-  })]
-  depends_on = [helm_release.istiod, helm_release.gateway, helm_release.monitoring, helm_release.metrics, kubernetes_config_map_v1.runtime, kubernetes_secret_v1.runtime, kubernetes_secret_v1.ingress_tls]
+# Argo CD owns application resources from HW4. Existing resources are retained.
+removed {
+  from = helm_release.applications
+  lifecycle { destroy = false }
 }
 resource "helm_release" "ebs" {
   name             = "aws-ebs-csi-driver"

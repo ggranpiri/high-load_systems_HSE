@@ -11,5 +11,7 @@
   "metrics_server": "3.14.0",
   "kubeconform": "0.7.0",
   "aws_ebs_csi_driver": "2.69.0",
-  "plantuml": "1.2026.10"
+  "plantuml": "1.2026.10",
+  "promtool": "3.17.0",
+  "argocd": "3.2.0"
 }

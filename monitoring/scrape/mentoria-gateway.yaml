@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: mentoria-gateway
+  namespace: monitoring
+  labels:
+    mentoria-monitoring: 'true'
+spec:
+  namespaceSelector:
+    matchNames:
+    - '{{ .Values.gatewayNamespace }}'
+  selector:
+    matchLabels:
+      istio: ingressgateway
+  podMetricsEndpoints:
+  - port: http-envoy-prom
+    path: /stats/prometheus
+    interval: '{{ .Values.scrapeInterval }}'
+    scrapeTimeout: 10s
+    honorLabels: false
+    metricRelabelings:
+    - sourceLabels:
+      - __name__
+      action: keep
+      regex: istio_requests_total|istio_request_duration_milliseconds_(bucket|sum|count)

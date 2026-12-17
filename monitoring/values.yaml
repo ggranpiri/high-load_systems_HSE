@@ -1,0 +1,3 @@
+scrapeInterval: 15s
+gatewayNamespace: istio-ingress
+appNamespace: mentoria
