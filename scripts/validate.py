@@ -222,7 +222,7 @@ def check_resources(rendered):
         assert any(d['kind'] == 'Deployment' and 'operator' in d['metadata']['name'] for d in prom)
         settings = read_yaml(ROOT / f'infra/platform/monitoring-values-{env}.yaml')
         ps = settings['prometheus']['prometheusSpec']
-        assert ps['storageSpec']['volumeClaimTemplate']['spec']['resources']['requests']['storage'] == ('50Gi' if prod else '10Gi')
+        assert ps['storageSpec']['volumeClaimTemplate']['spec']['resources']['requests']['storage'] == ('400Gi' if prod else '10Gi')
         # Includes operator, Prometheus and config-reloader; 128 Mi reserve in prod.
         total_cpu += 2 if prod else .5
         total_mem += 8192 if prod else 1024

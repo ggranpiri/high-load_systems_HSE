@@ -1,0 +1,62 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: mentoria-prod
+  namespace: argocd
+spec:
+  sourceRepos:
+  - https://github.com/ggranpiri/high-load_systems_HSE.git
+  destinations:
+  - server: https://kubernetes.prod.mentoria.example
+    namespace: mentoria
+  - server: https://kubernetes.prod.mentoria.example
+    namespace: monitoring
+  - server: https://kubernetes.prod.mentoria.example
+    namespace: istio-ingress
+  - server: https://kubernetes.prod-dr.mentoria.example
+    namespace: mentoria
+  - server: https://kubernetes.prod-dr.mentoria.example
+    namespace: monitoring
+  - server: https://kubernetes.prod-dr.mentoria.example
+    namespace: istio-ingress
+  clusterResourceBlacklist:
+  - group: '*'
+    kind: '*'
+  namespaceResourceWhitelist:
+  - group: ''
+    kind: Service
+  - group: apps
+    kind: Deployment
+  - group: autoscaling
+    kind: HorizontalPodAutoscaler
+  - group: policy
+    kind: PodDisruptionBudget
+  - group: batch
+    kind: Job
+  - group: networking.istio.io
+    kind: Gateway
+  - group: networking.istio.io
+    kind: VirtualService
+  - group: networking.istio.io
+    kind: DestinationRule
+  - group: networking.istio.io
+    kind: EnvoyFilter
+  - group: security.istio.io
+    kind: PeerAuthentication
+  - group: security.istio.io
+    kind: RequestAuthentication
+  - group: security.istio.io
+    kind: AuthorizationPolicy
+  - group: telemetry.istio.io
+    kind: Telemetry
+  - group: monitoring.coreos.com
+    kind: PodMonitor
+  - group: monitoring.coreos.com
+    kind: PrometheusRule
+  roles:
+  - name: deployer
+    groups:
+    - mentoria-prod-deployers
+    policies:
+    - p, proj:mentoria-prod:deployer, applications, get, mentoria-prod/*, allow
+    - p, proj:mentoria-prod:deployer, applications, sync, mentoria-prod/*, allow

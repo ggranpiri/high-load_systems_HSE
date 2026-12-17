@@ -51,10 +51,12 @@ prometheus:
         memory: 1536Mi
     retention: 1d
     retentionSize: 8GB
-    scrapeInterval: 30s
+    scrapeInterval: 15s
     podMonitorSelectorNilUsesHelmValues: false
     serviceMonitorSelectorNilUsesHelmValues: false
-    podMonitorNamespaceSelector: {}
+    podMonitorNamespaceSelector:
+      matchNames:
+      - monitoring
     storageSpec:
       volumeClaimTemplate:
         spec:
@@ -64,3 +66,26 @@ prometheus:
           resources:
             requests:
               storage: 10Gi
+    evaluationInterval: 30s
+    podMonitorSelector:
+      matchLabels:
+        mentoria-monitoring: 'true'
+    serviceMonitorSelector:
+      matchLabels:
+        release: monitoring
+    ruleSelectorNilUsesHelmValues: false
+    ruleSelector:
+      matchLabels:
+        mentoria-monitoring: 'true'
+    ruleNamespaceSelector:
+      matchNames:
+      - monitoring
+    externalLabels:
+      environment: dev
+    alertingEndpoints:
+    - namespace: monitoring
+      name: alertmanager
+      port: web
+    alertRelabelConfigs:
+    - action: labeldrop
+      regex: prometheus_replica

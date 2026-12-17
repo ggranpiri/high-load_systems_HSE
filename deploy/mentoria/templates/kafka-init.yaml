@@ -4,6 +4,8 @@ metadata:
   name: mentoria-kafka-init
   annotations:
     helm.sh/hook: pre-install,pre-upgrade
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
     helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
 spec:
   backoffLimit: 3

@@ -28,6 +28,9 @@ podAnnotations:
   inject.istio.io/templates: gateway
   sidecar.istio.io/inject: 'true'
   proxy.istio.io/config: '{"terminationDrainDuration": "130s"}'
+  prometheus.istio.io/merge-metrics: 'false'
+  sidecar.istio.io/statsHistogramBuckets: '{"istio": [0.5, 1, 5, 10, 25, 50, 100, 200, 250, 500, 700, 1000, 2500,
+    5000, 10000, 30000, 60000]}'
 topologySpreadConstraints:
 - maxSkew: 1
   topologyKey: topology.kubernetes.io/zone

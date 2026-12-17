@@ -1,0 +1,6 @@
+{{- range $pattern := list "scrape/*.yaml" "rules/*.yaml" }}
+{{- range $path, $_ := $.Files.Glob $pattern }}
+---
+{{ tpl ($.Files.Get $path) $ }}
+{{- end }}
+{{- end }}

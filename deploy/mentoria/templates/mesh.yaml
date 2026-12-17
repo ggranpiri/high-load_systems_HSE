@@ -10,27 +10,80 @@ spec:
 ---
 apiVersion: networking.istio.io/v1
 kind: VirtualService
-metadata: {name: mentoria}
+metadata: {name: mentoria-ingress}
 spec:
   hosts: [{{ .Values.global.domain | quote }}]
   gateways: [mentoria]
   http:
-  {{- range $service, $prefixes := dict "learning-service" (list "works" "task-assets") "lesson-service" (list "lessons") "ai-service" (list "ai") "messenger-service" (list "chats" "notifications" "attachments" "notification-preferences") "board-service" (list "boards") }}
-  - match:
-    {{- range $prefix := $prefixes }}
-    - uri: {exact: {{ printf "/v1/%s" $prefix | quote }}}
-    - uri: {prefix: {{ printf "/v1/%s/" $prefix | quote }}}
-    {{- end }}
+  {{- range .Values.traffic.routes }}
+  - name: {{ .name }}
+    match:
+    - method: {exact: {{ .method }}}
+      uri: {regex: {{ .path | quote }}}
     route:
-    - destination: {host: {{ $service }}, port: {number: 8080}}
-    timeout: 0s
+    - destination: {host: {{ .service }}.mentoria.svc.cluster.local, port: {number: 8080}}
+    timeout: {{ .timeout }}
+    retries: {attempts: 0, perTryTimeout: {{ .timeout }}, backoff: 25ms}
+    headers:
+      request:
+        remove: [x-envoy-max-retries, x-envoy-retry-on, x-envoy-retry-grpc-on, x-envoy-upstream-rq-timeout-ms, x-envoy-upstream-rq-per-try-timeout-ms]
   {{- end }}
+{{- range $service := list "learning-service" "lesson-service" "ai-service" "messenger-service" "board-service" }}
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata: {name: mesh-{{ $service }}}
+spec:
+  hosts: [{{ $service }}.mentoria.svc.cluster.local]
+  gateways: [mesh]
+  http:
+  {{- range $.Values.traffic.routes }}
+  {{- if eq .service $service }}
+  - name: {{ .name }}
+    match:
+    - method: {exact: {{ .method }}}
+      uri: {regex: {{ .path | quote }}}
+    route:
+    - destination: {host: {{ .service }}.mentoria.svc.cluster.local, port: {number: 8080}}
+    timeout: {{ .timeout }}
+    retries: {attempts: 0, perTryTimeout: {{ .timeout }}, backoff: 25ms}
+  {{- end }}
+  {{- end }}
+{{- end }}
 ---
 apiVersion: security.istio.io/v1
 kind: PeerAuthentication
 metadata: {name: default}
 spec:
   mtls: {mode: STRICT}
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata: {name: application-metrics}
+spec:
+  selector:
+    matchLabels: {mentoria.io/component: application}
+  mtls: {mode: STRICT}
+  portLevelMtls:
+    '8081': {mode: DISABLE}
+---
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata: {name: learning-service}
+spec:
+  host: learning-service.mentoria.svc.cluster.local
+  trafficPolicy:
+    tls: {mode: ISTIO_MUTUAL}
+    loadBalancer: {simple: LEAST_REQUEST}
+    connectionPool:
+      tcp: {maxConnections: 1024, connectTimeout: 50ms}
+      http: {http1MaxPendingRequests: 256, http2MaxRequests: 2048}
+    outlierDetection:
+      consecutive5xxErrors: 5
+      interval: 5s
+      baseEjectionTime: 30s
+      maxEjectionPercent: 25
+      minHealthPercent: 0
 {{- range $service := list "board-service" "messenger-service" }}
 ---
 apiVersion: networking.istio.io/v1

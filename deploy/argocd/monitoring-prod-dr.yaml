@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mentoria-monitoring-prod-dr
+  namespace: argocd
+spec:
+  project: mentoria-prod
+  source:
+    repoURL: https://github.com/ggranpiri/high-load_systems_HSE.git
+    targetRevision: hw4-v1
+    path: monitoring
+    helm:
+      releaseName: mentoria-observability
+      valueFiles:
+      - values-prod.yaml
+  destination:
+    server: https://kubernetes.prod-dr.mentoria.example
+    namespace: monitoring
+  syncPolicy:
+    syncOptions:
+    - RespectIgnoreDifferences=true
+    - PruneLast=true
+    - FailOnSharedResource=true

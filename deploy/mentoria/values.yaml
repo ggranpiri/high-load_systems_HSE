@@ -7,3 +7,213 @@ global:
     minISR: 1
   jwtIssuer: https://auth.mentoria.example
   jwksUri: https://auth.mentoria.example/.well-known/jwks.json
+traffic:
+  routes:
+  - name: getWork
+    edge: 2a
+    service: learning-service
+    method: GET
+    path: ^/v1/works/[^/]+$
+    timeout: 800ms
+    budgetMs: 800
+    idempotent: true
+  - name: saveProgress
+    edge: 2b
+    service: learning-service
+    method: PUT
+    path: ^/v1/works/[^/]+/progress$
+    timeout: 500ms
+    budgetMs: 500
+    idempotent: true
+  - name: saveAnswer
+    edge: 2c
+    service: learning-service
+    method: POST
+    path: ^/v1/works/[^/]+/answers$
+    timeout: 500ms
+    budgetMs: 500
+    idempotent: true
+  - name: submitWork
+    edge: 2d
+    service: learning-service
+    method: POST
+    path: ^/v1/works/[^/]+/submission$
+    timeout: 500ms
+    budgetMs: 500
+    idempotent: true
+  - name: getTaskAsset
+    edge: 2e
+    service: learning-service
+    method: GET
+    path: ^/v1/task-assets/[^/]+$
+    timeout: 19000ms
+    budgetMs: 19000
+    idempotent: true
+  - name: gradeAnswer
+    edge: 2f
+    service: learning-service
+    method: PUT
+    path: ^/v1/works/[^/]+/grades$
+    timeout: 800ms
+    budgetMs: 800
+    idempotent: true
+  - name: assignWork
+    edge: 2g
+    service: learning-service
+    method: POST
+    path: ^/v1/works$
+    timeout: 800ms
+    budgetMs: 800
+    idempotent: true
+  - name: getResults
+    edge: 2h
+    service: learning-service
+    method: GET
+    path: ^/v1/works/[^/]+/results$
+    timeout: 2000ms
+    budgetMs: 2000
+    idempotent: true
+  - name: joinLesson
+    edge: 6a
+    service: lesson-service
+    method: POST
+    path: ^/v1/lessons/[^/]+/join$
+    timeout: 6000ms
+    budgetMs: 6000
+    idempotent: true
+  - name: leaveLesson
+    edge: 6b
+    service: lesson-service
+    method: POST
+    path: ^/v1/lessons/[^/]+/leave$
+    timeout: 1500ms
+    budgetMs: 1500
+    idempotent: true
+  - name: createJob
+    edge: 10a
+    service: ai-service
+    method: POST
+    path: ^/v1/ai/jobs$
+    timeout: 850ms
+    budgetMs: 850
+    idempotent: true
+  - name: getJob
+    edge: 10b
+    service: ai-service
+    method: GET
+    path: ^/v1/ai/jobs/[^/]+$
+    timeout: 800ms
+    budgetMs: 800
+    idempotent: true
+  - name: saveMaterial
+    edge: 10c
+    service: ai-service
+    method: POST
+    path: ^/v1/ai/jobs/[^/]+/material$
+    timeout: 800ms
+    budgetMs: 800
+    idempotent: true
+  - name: uploadDocument
+    edge: 10d
+    service: ai-service
+    method: POST
+    path: ^/v1/ai/documents$
+    timeout: 19000ms
+    budgetMs: 19000
+    idempotent: true
+  - name: connectChat
+    edge: 19a
+    service: messenger-service
+    method: GET
+    path: ^/v1/chats/[^/]+/stream$
+    timeout: 800ms
+    budgetMs: 800
+    idempotent: false
+  - name: sendMessage
+    edge: 19b
+    service: messenger-service
+    method: POST
+    path: ^/v1/chats/[^/]+/messages$
+    timeout: 500ms
+    budgetMs: 500
+    idempotent: true
+  - name: getHistory
+    edge: 19c
+    service: messenger-service
+    method: GET
+    path: ^/v1/chats/[^/]+/messages$
+    timeout: 800ms
+    budgetMs: 800
+    idempotent: true
+  - name: getNotifications
+    edge: 19d
+    service: messenger-service
+    method: GET
+    path: ^/v1/notifications$
+    timeout: 350ms
+    budgetMs: 350
+    idempotent: true
+  - name: uploadAttachment
+    edge: 19e
+    service: messenger-service
+    method: POST
+    path: ^/v1/attachments$
+    timeout: 19000ms
+    budgetMs: 19000
+    idempotent: true
+  - name: getAttachment
+    edge: 19f
+    service: messenger-service
+    method: GET
+    path: ^/v1/attachments/[^/]+$
+    timeout: 19000ms
+    budgetMs: 19000
+    idempotent: true
+  - name: setNotificationPreferences
+    edge: 19g
+    service: messenger-service
+    method: PUT
+    path: ^/v1/notification-preferences$
+    timeout: 800ms
+    budgetMs: 800
+    idempotent: true
+  - name: connectBoard
+    edge: 22a
+    service: board-service
+    method: GET
+    path: ^/v1/boards/[^/]+/stream$
+    timeout: 800ms
+    budgetMs: 800
+    idempotent: false
+  - name: getBoard
+    edge: 22b
+    service: board-service
+    method: GET
+    path: ^/v1/boards/[^/]+$
+    timeout: 1500ms
+    budgetMs: 1500
+    idempotent: true
+  - name: applyBoardChange
+    edge: 22c
+    service: board-service
+    method: POST
+    path: ^/v1/boards/[^/]+/changes$
+    timeout: 350ms
+    budgetMs: 350
+    idempotent: true
+  - name: uploadBoardImage
+    edge: 22d
+    service: board-service
+    method: POST
+    path: ^/v1/boards/[^/]+/images$
+    timeout: 19000ms
+    budgetMs: 19000
+    idempotent: true
+  - name: getBoardImage
+    edge: 22e
+    service: board-service
+    method: GET
+    path: ^/v1/boards/[^/]+/images/[^/]+$
+    timeout: 19000ms
+    budgetMs: 19000
+    idempotent: true

@@ -1,0 +1,2 @@
+environment: dev
+scrapeInterval: 15s

@@ -1,0 +1,95 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: mentoria-s1
+  namespace: monitoring
+  labels:
+    mentoria-monitoring: 'true'
+spec:
+  groups:
+  - name: mentoria.s1.month
+    interval: 1h
+    rules:
+    - record: mentoria:s1_requests:increase1h
+      expr: sum(increase(istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1"}[1h]))
+      labels:
+        scenario: S1
+    - record: mentoria:s1_errors:increase1h
+      expr: (sum(increase(istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code=~"0|429|5[0-9][0-9]"}[1h]))
+        or vector(0))
+      labels:
+        scenario: S1
+    - record: mentoria:s1_work_responses:increase1h
+      expr: sum(increase(istio_request_duration_milliseconds_count{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork"}[1h]))
+      labels:
+        scenario: S1
+    - record: mentoria:s1_work_fast:increase1h
+      expr: (sum(increase(istio_request_duration_milliseconds_bucket{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork",le="1000"}[1h]))
+        or vector(0))
+      labels:
+        scenario: S1
+    - record: mentoria:s1_availability:ratio30d
+      expr: (1 - (sum_over_time(mentoria:s1_errors:increase1h[30d]) / sum_over_time(mentoria:s1_requests:increase1h[30d])))
+        and on(scenario) (count_over_time(mentoria:s1_requests:increase1h[30d]) == 720) and on(scenario) (sum_over_time(mentoria:s1_requests:increase1h[30d])
+        > 0)
+      labels:
+        scenario: S1
+    - record: mentoria:s1_latency:ratio30d
+      expr: (sum_over_time(mentoria:s1_work_fast:increase1h[30d]) / sum_over_time(mentoria:s1_work_responses:increase1h[30d]))
+        and on(scenario) (count_over_time(mentoria:s1_work_responses:increase1h[30d]) == 720) and on(scenario) (sum_over_time(mentoria:s1_work_responses:increase1h[30d])
+        > 0)
+      labels:
+        scenario: S1
+  - name: mentoria.s1.burn
+    interval: 30s
+    rules:
+    - record: mentoria:s1_availability:burn1h
+      expr: ((((sum(rate(istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code=~"0|429|5[0-9][0-9]"}[1h]))
+        or vector(0)) / sum(rate(istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1"}[1h]))))
+        and on() (sum(rate(istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1"}[1h]))
+        > 0)) / 0.001
+      labels:
+        scenario: S1
+    - record: mentoria:s1_availability:burn5m
+      expr: ((((sum(rate(istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",response_code=~"0|429|5[0-9][0-9]"}[5m]))
+        or vector(0)) / sum(rate(istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1"}[5m]))))
+        and on() (sum(rate(istio_requests_total{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1"}[5m]))
+        > 0)) / 0.001
+      labels:
+        scenario: S1
+    - record: mentoria:s1_latency:burn1h
+      expr: (((1 - ((sum(rate(istio_request_duration_milliseconds_bucket{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork",le="1000"}[1h]))
+        or vector(0)) / sum(rate(istio_request_duration_milliseconds_count{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork"}[1h])))))
+        and on() (sum(rate(istio_request_duration_milliseconds_count{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork"}[1h]))
+        > 0)) / 0.01
+      labels:
+        scenario: S1
+    - record: mentoria:s1_latency:burn5m
+      expr: (((1 - ((sum(rate(istio_request_duration_milliseconds_bucket{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork",le="1000"}[5m]))
+        or vector(0)) / sum(rate(istio_request_duration_milliseconds_count{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork"}[5m])))))
+        and on() (sum(rate(istio_request_duration_milliseconds_count{reporter="source",source_workload="istio-ingressgateway",source_workload_namespace="istio-ingress",scenario="S1",operation="getWork"}[5m]))
+        > 0)) / 0.01
+      labels:
+        scenario: S1
+    - alert: MentoriaS1AvailabilityFastBurn
+      expr: (mentoria:s1_availability:burn1h > 14.4) and on(scenario) (mentoria:s1_availability:burn5m > 14.4)
+      for: 2m
+      labels:
+        severity: page
+        scenario: S1
+        indicator: availability
+      annotations:
+        summary: 'S1: выполнение ДЗ — ошибки запросов'
+        description: Бюджет ошибок расходуется быстрее допустимого в 14,4 раза одновременно за 1 час и 5 минут; условие длится
+          2 минуты.
+    - alert: MentoriaS1LatencyFastBurn
+      expr: (mentoria:s1_latency:burn1h > 14.4) and on(scenario) (mentoria:s1_latency:burn5m > 14.4)
+      for: 2m
+      labels:
+        severity: page
+        scenario: S1
+        indicator: latency
+      annotations:
+        summary: 'S1: выполнение ДЗ — медленное получение работы'
+        description: Бюджет ошибок расходуется быстрее допустимого в 14,4 раза одновременно за 1 час и 5 минут; условие длится
+          2 минуты.
